@@ -1,33 +1,31 @@
 # Tekalna Steza Pro
 
-Spletna aplikacija (PWA) za tekalno stezo: Bluetooth (FTMS / FitShow), intervali, GPX, zgodovina in izbirni Gemini trener. Vse teče v brskalniku; strežniškega dela v tem repozitoriju ni.
+PWA (`index.html`) za tekalno stezo: Web Bluetooth (FTMS / FitShow), utrip, Supabase Auth in Gemini. Objavljeno je na GitHub Pages iz veje `main` (koren repozitorija):
+
+https://mihasusnik112-collab.github.io/tekanje/
 
 ## Lokalni zagon
 
-Potreben je Chrom (Web Bluetooth) in statični strežnik. Odpiranje `index.html` neposredno z diska (`file://`) za service worker in Bluetooth ni primerno.
+Web Bluetooth in service worker potrebujeta `https://` ali `http://localhost`. Datoteke ne odpiraj prek `file://`.
 
 ```bash
 python3 -m http.server 8765
 ```
 
-Odpri `http://127.0.0.1:8765/index.html`. `treadmill.html` samo preusmeri na `index.html`.
+Odpri `http://127.0.0.1:8765/index.html`. `treadmill.html` preusmeri na `index.html`.
 
-Gemini ključa v kodi ni. V zavihku **Profili** ga vnesi sam (Google AI Studio) in klikni **Shrani ključ**. Ključ ostane v `localStorage` tega brskalnika.
+Na iPhonu in iPadu Web Bluetooth ni na voljo. Stezo poveži v Chromu na Androidu.
 
-Profili, ki so že shranjeni v brskalniku ali v Supabase, se ob zagonu naložijo. Prazen brskalnik dobi generičen profil »Uporabnik« (70 kg), brez vnaprej vpisanih osebnih podatkov.
+## Prijava in baza
 
-## Objava
+Aplikacija uporablja Supabase Auth (e-pošta/geslo ali Magic Link). Politike so v [`supabase/rls.sql`](supabase/rls.sql): `auth.uid() = user_id`. Skript zaženi ročno v Supabase SQL Editorju, šele ko je račun ustvarjen in so obstoječi zapisi pripisani temu računu. Vrstni red (varnostna kopija, migracija, šele nato RLS, nato rotacija ključev) je v opisu pull requesta.
 
-Naloži vsebino repozitorija na statični gostitelj (na primer GitHub Pages ali poljuben HTTP strežnik) tako, da je koren mape z `index.html`, `sw.js`, `manifest.json` in `icon.svg`. HTTPS je potreben za service worker in Web Bluetooth.
+Gemini ključa v kodi ni. Po prijavi ga vnesi v zavihku Profili. Pred pošiljanjem zdravstvenih podatkov aplikacija pokaže soglasje.
 
-Po objavi nove verzije aplikacija ob naslednjem zagonu sama odjavi stari service worker, ko se spremeni `APP_BUILD` v `index.html`.
+## Testi
 
-## Baza (Supabase)
+```bash
+npm test
+```
 
-Naslov projekta in publishable ključ sta v `index.html` (`initSupabase`). To je javni ključ za brskalnik. Varnost podatkov drži **Row Level Security**, ne skrivnost ključa.
-
-Datoteka [`supabase/rls.sql`](supabase/rls.sql) vklopi RLS na tabelah `profiles`, `workouts`, `routes` in `interval_programs` ter dovoli dostop samo vlogi `authenticated`. Zaženi jo ročno v Supabase SQL Editorju. Repozitorij je ne pošlje v bazo sam.
-
-Kompromis: aplikacija nima prijave. Dokler skripta ni pognana, anonimni ključ bere in piše vse vrstice. Ko skripto poženeš, današnji ključ neha delovati, dokler odjemalec ne uporablja Supabase Auth. Politike v datoteki so vmesne (vsak prijavljeni uporabnik vidi vse vrstice). Naslednji korak je stolpec `user_id` in pogoj `auth.uid() = user_id`.
-
-Ista datoteka naredi `gravity_pct` in `impact_saved_kg` opcijska, če obstajata. Aplikacija teh dveh polj ne pošilja več.
+`tests/app.test.mjs` preverja kalorije, GPX in intervale. `tests/ble.test.mjs` preverja FTMS, FitShow in RSC na lažni Bluetooth napravi.
