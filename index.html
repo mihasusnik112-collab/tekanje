@@ -5385,7 +5385,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=75')
+            navigator.serviceWorker.register('./sw.js?v=76')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5442,7 +5442,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v75';
+    const APP_BUILD = 'v76';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -7793,6 +7793,7 @@ textarea:focus {
     async function quickStartWorkout() {
         ensureChartsInitialized();
         const preset = readJsonStorage(getLastRunPresetKey(), null);
+        try { await refreshWizardProgramOptions(); } catch (_) {}
         if (preset) {
             const radio = document.querySelector(`input[name="wizProgramType"][value="${preset.mode || 'manual'}"]`);
             if (radio) {
@@ -7801,6 +7802,10 @@ textarea:focus {
             }
             const progSel = document.getElementById('wizProgramSelect');
             if (progSel && preset.progChoice) progSel.value = preset.progChoice;
+            if (preset.mode === 'program' && progSel && progSel.value !== preset.progChoice) {
+                showAppToast('⚠️ Zadnji program ni več na voljo. Odpri ZAČNI TEK in ga izberi znova.', 'warn', 4500);
+                return;
+            }
             const useVid = document.getElementById('wizUseVideo');
             if (useVid) {
                 useVid.checked = !!preset.useVideo;
@@ -8309,6 +8314,74 @@ textarea:focus {
         return true;
     }
 
+    // Ena sama odštevalnica: ko je steza krmiljiva, startni ukaz pošljemo takoj in počakamo na NJENE piske.
+    const TREADMILL_START_WAIT_MS = 8000;
+
+    async function waitForTreadmillBeltMoving(timeoutMs = TREADMILL_START_WAIT_MS) {
+        const t0 = Date.now();
+        while (true) {
+            if (workoutCountdownCancelled) return 'cancelled';
+            if (currentSpeed > 0.3 || (treadmillProtocol === 'fitshow' && fitshowDeviceState === 0x03)) return 'moving';
+            if (Date.now() - t0 >= timeoutMs) return 'timeout';
+            await sleepMs(150);
+        }
+    }
+
+    /**
+     * Vrne { ok, treadmillStarted, reason }. Brez krmiljive steze: običajni 5 s odštevalnik aplikacije.
+     * S stezo: START (FTMS 0x07 / FitShow) takoj, nato čakanje na premik traku (max TREADMILL_START_WAIT_MS).
+     * Čas in razdalja se začneta šele po vrnitvi (caller kliče startTimer po tem).
+     */
+    async function runTreadmillStartSequence(opts = {}) {
+        if (!isTreadmillControllable()) {
+            const ok = await runWorkoutStartCountdown(opts);
+            return { ok, treadmillStarted: false, reason: ok ? 'app_countdown' : 'cancelled' };
+        }
+        workoutCountdownCancelled = false;
+        const overlay = document.getElementById('workoutCountdownOverlay');
+        const numEl = document.getElementById('countdownNumber');
+        const titleEl = document.getElementById('countdownModeLabel');
+        const subEl = document.getElementById('countdownSubtext');
+        const detEl = document.getElementById('countdownTargetDetails');
+        if (titleEl) titleEl.textContent = opts.modeTitle || 'PRIPRAVA NA TEK';
+        if (subEl) subEl.textContent = 'Steza odšteva s svojimi piski. Stopite na trak, program se začne, ko se trak premakne...';
+        if (detEl) detEl.textContent = opts.targetDetails || '';
+        if (numEl) { numEl.textContent = '🔔'; numEl.style.color = '#f59e0b'; }
+        if (overlay) overlay.style.display = 'flex';
+        const hide = () => { if (overlay) overlay.style.display = 'none'; };
+
+        const t0 = Date.now();
+        ignorePhysicalStopUntil = t0 + 16000;
+        let started = false;
+        try { started = await startTreadmillBelt(); } catch (_) { started = false; }
+
+        if (workoutCountdownCancelled) {
+            hide();
+            try { await stopTreadmillBelt({ force: true }); } catch (_) {}
+            return { ok: false, treadmillStarted: false, reason: 'cancelled' };
+        }
+        if (!started) {
+            hide();
+            alert('Steza ni sprejela ukaza za zagon. Preverite Bluetooth povezavo.');
+            return { ok: false, treadmillStarted: false, reason: 'start_failed' };
+        }
+
+        const budget = Math.max(TREADMILL_START_WAIT_MS - (Date.now() - t0), Math.min(2500, TREADMILL_START_WAIT_MS));
+        const state = await waitForTreadmillBeltMoving(budget);
+        if (state === 'cancelled') {
+            hide();
+            try { await stopTreadmillBelt({ force: true }); } catch (_) {}
+            return { ok: false, treadmillStarted: false, reason: 'cancelled' };
+        }
+        if (numEl) { numEl.textContent = 'START!'; numEl.style.color = '#10b981'; }
+        try { playCountdownBeep(true); } catch (_) {}
+        await sleepMs(300);
+        hide();
+        treadmillBeltStarted = true;
+        ignorePhysicalStopUntil = Date.now() + 4000;
+        return { ok: true, treadmillStarted: true, reason: state };
+    }
+
     async function executeStartWorkoutWizard() {
         saveLastRunPreset();
         ensureChartsInitialized();
@@ -8417,7 +8490,9 @@ textarea:focus {
                     return;
                 }
             } else {
-                currentProgramName = selEl?.options?.[selEl.selectedIndex]?.text || inputVal || 'Intervalni program';
+                isWorkoutActive = false;
+                alert('Izbranega programa ni bilo mogoče najti. Odprite čarovnik in izberite program znova.');
+                return;
             }
 
             await runIntervalProgramOnTreadmill();
@@ -8429,13 +8504,13 @@ textarea:focus {
         const initialSpeed = 3.0;
         const initialIncline = 0.0;
 
-        const countdownOk = await runWorkoutStartCountdown({
+        const startSeq = await runTreadmillStartSequence({
             modeTitle: 'ROČNI ZAGON TEKA',
             subtext: 'Pripravite se za tek (3.0 km/h, brez naklona)...',
             targetDetails: `Začetna hitrost: ${initialSpeed.toFixed(1)} km/h · Naklon: ${initialIncline.toFixed(1)}%`
         });
 
-        if (!countdownOk) {
+        if (!startSeq.ok) {
             isWorkoutActive = false;
             closeFullscreenHud();
             exitVideoHudFullscreen();
@@ -8447,7 +8522,7 @@ textarea:focus {
             startTimer();
         }
 
-        const ok = await applyTreadmillTargets(initialSpeed, initialIncline, { start: true });
+        const ok = await applyTreadmillTargets(initialSpeed, initialIncline, { start: !treadmillBeltStarted });
         if (!ok) {
             isWorkoutActive = false;
             closeFullscreenHud();
@@ -14263,13 +14338,14 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
         const firstStep = programSteps[0] || { speed: 3.0, incline: 0.0, duration: 60 };
 
-        const countdownOk = await runWorkoutStartCountdown({
+        treadmillBeltStarted = false;
+        const startSeq = await runTreadmillStartSequence({
             modeTitle: currentProgramName || 'INTERVALNI PROGRAM',
             subtext: 'Program se bo začel čez...',
             targetDetails: `1. korak: ${Number(firstStep.speed || 3.0).toFixed(1)} km/h · Naklon: ${Number(firstStep.incline || 0).toFixed(1)}%`
         });
 
-        if (!countdownOk) {
+        if (!startSeq.ok) {
             isWorkoutActive = false;
             isProgramActive = false;
             closeFullscreenHud();
@@ -14285,7 +14361,6 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         isWorkoutActive = true;
         isProgramActive = true;
         hasHadSpeedBefore = false;
-        treadmillBeltStarted = false;
         currentStepIdx = 0;
         updateLiveMusicBarVisibility();
         await requestWorkoutWakeLock();
@@ -14357,7 +14432,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
         // Nemudoma pošlji hitrost + naklon na stezo
         const ok = await applyTreadmillTargets(step.speed, step.incline, {
-            start: isFirstStep || !treadmillBeltStarted
+            start: !treadmillBeltStarted
         });
         if (!ok && isFirstStep) {
             alert("Steza ni sprejela ukazov za zagon. Preverite Bluetooth / FitShow povezavo.");
@@ -14786,13 +14861,14 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const initialInc = Math.min(gpxPoints[0].inclinePct || 0, maxInclineLimit);
         const routeName = (document.getElementById('gpxName')?.textContent || 'GPX Proga').trim();
 
-        const countdownOk = await runWorkoutStartCountdown({
+        treadmillBeltStarted = false;
+        const startSeq = await runTreadmillStartSequence({
             modeTitle: `GPX: ${routeName}`,
             subtext: 'Pripravite se na zagon proge (5.0 km/h)...',
             targetDetails: `Začetna hitrost: 5.0 km/h · Začetni naklon: ${initialInc.toFixed(1)}%`
         });
 
-        if (!countdownOk) {
+        if (!startSeq.ok) {
             return;
         }
 
@@ -14800,7 +14876,6 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         lastGpxCommandedIncline = null;
         isWorkoutActive = true;
         hasHadSpeedBefore = false;
-        treadmillBeltStarted = false;
         updateLiveMusicBarVisibility();
         await requestWorkoutWakeLock();
 
@@ -14809,7 +14884,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             startTimer();
         }
 
-        const ok = await applyTreadmillTargets(5.0, initialInc, { start: true });
+        const ok = await applyTreadmillTargets(5.0, initialInc, { start: !treadmillBeltStarted });
         if (!ok) {
             isGpxFollowingActive = false;
             lastGpxCommandedIncline = null;

@@ -84,7 +84,10 @@ const SIGNATURES = [
     'async function setTreadmillSpeed(',
     'async function setTreadmillIncline(',
     'async function sendFitshowSpeedIncline(',
-    'async function startTreadmillBelt('
+    'async function startTreadmillBelt(',
+    'async function stopTreadmillBelt(',
+    'async function waitForTreadmillBeltMoving(',
+    'async function runTreadmillStartSequence('
 ];
 
 function loadBle(extra = {}) {
@@ -127,6 +130,12 @@ function loadBle(extra = {}) {
         rscChar: null,
         hrChar: null,
         treadmillBeltStarted: false,
+        workoutCountdownCancelled: false,
+        TREADMILL_START_WAIT_MS: 700,
+        lastTargetSpeed: 0,
+        lastTargetIncline: 0,
+        countdownCalls: 0,
+        playCountdownBeep() {},
         fitshowDeviceState: 0,
         fitshowWasRunning: false,
         fitshowSessionLive: false,
@@ -461,4 +470,72 @@ test('iOS in nezavarovana stran ne kličeta Bluetootha', () => {
     http.window = { isSecureContext: false };
     http.navigator = { userAgent: 'Chrome', platform: 'Linux', maxTouchPoints: 0, bluetooth: {} };
     assert.equal(http.bluetoothBlockReason(), 'https');
+});
+
+test('Ena odštevalnica: START na stezo takoj, program po premiku traku, brez app odštevanja', async () => {
+    const device = ftmsDevice();
+    const ctx = loadBle({ TREADMILL_START_WAIT_MS: 3000 });
+    ctx.runWorkoutStartCountdown = async () => { ctx.countdownCalls++; return true; };
+    await ctx.bindTreadmillDevice(device, { silent: true });
+    device.cp.writes.length = 0;
+    const t0 = Date.now();
+    setTimeout(() => device.data.emit(u8([0x00, 0x00, 0x64, 0x00])), 250); // steza po piskih: 1.00 km/h
+    const res = await ctx.runTreadmillStartSequence({ modeTitle: 'Test' });
+    assert.equal(res.ok, true);
+    assert.equal(res.treadmillStarted, true);
+    assert.equal(res.reason, 'moving');
+    assert.equal(ctx.countdownCalls, 0);
+    assert.equal(ctx.treadmillBeltStarted, true);
+    assert.ok(Date.now() - t0 < 1200, 'čaka na premik traku, ne na polni timeout');
+    const ops = device.cp.writes.map((w) => w[0]);
+    assert.deepEqual(ops, [0x00, 0x07]); // request control + start, brez hitrosti/naklona med piski
+});
+
+test('Ena odštevalnica: če steza ne poroča hitrosti, nadaljuje po zakasnitvi (fallback)', async () => {
+    const device = ftmsDevice();
+    const ctx = loadBle();
+    await ctx.bindTreadmillDevice(device, { silent: true });
+    const t0 = Date.now();
+    const res = await ctx.runTreadmillStartSequence({});
+    const dt = Date.now() - t0;
+    assert.equal(res.ok, true);
+    assert.equal(res.reason, 'timeout');
+    assert.ok(dt >= 600 && dt < 1600, 'fallback ~' + ctx.TREADMILL_START_WAIT_MS + ' ms, dejansko ' + dt);
+});
+
+test('Ena odštevalnica: brez krmiljive steze ostane običajni odštevalnik aplikacije', async () => {
+    const ctx = loadBle();
+    ctx.runWorkoutStartCountdown = async () => { ctx.countdownCalls++; return true; };
+    const res = await ctx.runTreadmillStartSequence({});
+    assert.equal(res.ok, true);
+    assert.equal(res.treadmillStarted, false);
+    assert.equal(ctx.countdownCalls, 1);
+    assert.equal(ctx.treadmillBeltStarted, false);
+});
+
+test('Ena odštevalnica: preklic med piski ustavi stezo', async () => {
+    const device = ftmsDevice();
+    const ctx = loadBle();
+    await ctx.bindTreadmillDevice(device, { silent: true });
+    device.cp.writes.length = 0;
+    setTimeout(() => { ctx.workoutCountdownCancelled = true; }, 200);
+    const res = await ctx.runTreadmillStartSequence({});
+    assert.equal(res.ok, false);
+    assert.equal(res.reason, 'cancelled');
+    assert.ok(device.cp.writes.some((w) => w[0] === 0x08), 'poslan STOP');
+});
+
+test('Zagon: čas se začne po zagonu steze, prvi korak ne požene stezo še enkrat', () => {
+    const run = extractFunctionSource(source, 'async function runIntervalProgramOnTreadmill(');
+    assert.ok(run.indexOf('runTreadmillStartSequence') < run.indexOf('startTime = Date.now()'));
+    assert.ok(run.indexOf('runTreadmillStartSequence') < run.indexOf('startTimer()'));
+    assert.ok(!/runWorkoutStartCountdown/.test(run));
+    const step = extractFunctionSource(source, 'async function executeStep(');
+    assert.ok(step.includes('start: !treadmillBeltStarted'));
+    assert.ok(!step.includes('isFirstStep ||'));
+    for (const sig of ['async function executeStartWorkoutWizard(', 'async function startGpxRouteOnTreadmill(']) {
+        const fn = extractFunctionSource(source, sig);
+        assert.ok(fn.includes('runTreadmillStartSequence'), sig);
+        assert.ok(!fn.includes('start: true'), sig);
+    }
 });
