@@ -2939,6 +2939,14 @@ textarea:focus {
     padding: max(0.4rem, env(safe-area-inset-top, 0px)) max(0.6rem, env(safe-area-inset-right, 0px)) max(0.4rem, env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-left, 0px)); }
 #fullscreenHudOverlay .fullscreen-hud-top { flex-wrap: nowrap; gap: 0.5rem; }
 #fullscreenHudOverlay .fullscreen-hud-title { font-size: clamp(0.85rem, 2.2vh, 1.05rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* v79: ura v glavi (manjša od naslova) */
+#fullscreenHudOverlay .fullscreen-hud-clock { font-size: clamp(0.72rem, 1.8vh, 0.88rem); font-weight: 700; color: rgba(248, 250, 252, 0.92); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0; padding: 0.1rem 0.55rem; border-radius: 999px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.14); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+@media (max-width: 760px) {
+    #fullscreenHudOverlay .fullscreen-hud-top { flex-wrap: wrap; row-gap: 0.35rem; }
+    #fullscreenHudOverlay .fullscreen-hud-title { flex: 1 1 auto; }
+    #fullscreenHudOverlay .fullscreen-hud-clock { order: 1; margin-left: auto; }
+    #fullscreenHudOverlay .fullscreen-hud-actions { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; order: 2; }
+}
 #fullscreenHudOverlay .fullscreen-hud-actions { flex-shrink: 0; }
 #fullscreenHudOverlay .fullscreen-hud-top .btn { padding: 0.25rem 0.6rem !important; min-height: clamp(34px, 5.2vh, 44px); font-size: 0.85rem; }
 #fullscreenHudOverlay .fullscreen-hud-top .hud-icon-btn { min-width: 2.4rem; padding: 0.25rem 0.5rem !important; }
@@ -3446,6 +3454,7 @@ textarea:focus {
     <div id="fullscreenHudOverlay" class="fullscreen-hud" aria-hidden="true">
         <div class="fullscreen-hud-top">
             <div class="fullscreen-hud-title">📊 HUD DISPLAY — <span id="fsHudUserLabel">Uporabnik</span></div>
+            <time class="fullscreen-hud-clock" id="fsHudClock" aria-label="Trenutni čas"></time>
             <div class="fullscreen-hud-actions" style="display:flex;gap:0.4rem;align-items:center;">
                 <button type="button" class="btn btn-secondary hud-icon-btn" id="fsHudMusicToggle" onclick="toggleHudMusicBar()" title="Glasba (YouTube skladbe)" aria-label="Glasba">🎵</button>
                 <button type="button" class="btn btn-secondary hud-icon-btn" id="fsHudChartToggle" onclick="toggleHudSpeedChart()" title="Graf hitrosti in naklona" aria-label="Graf hitrosti in naklona">📈</button>
@@ -5495,7 +5504,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=78')
+            navigator.serviceWorker.register('./sw.js?v=79')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5552,7 +5561,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v78';
+    const APP_BUILD = 'v79';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -8458,6 +8467,32 @@ textarea:focus {
         });
     }
 
+    // v79: ura v glavi HUD DISPLAY (lokalni čas HH:MM:SS, 24 h); en interval, ki se počisti ob zaprtju HUD
+    let hudClockInterval = null;
+
+    function formatClockHms(date = new Date()) {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
+    }
+
+    function updateHudClock() {
+        const el = document.getElementById('fsHudClock');
+        if (el) el.textContent = formatClockHms(new Date());
+    }
+
+    function startHudClock() {
+        stopHudClock();
+        updateHudClock();
+        hudClockInterval = setInterval(updateHudClock, 1000);
+    }
+
+    function stopHudClock() {
+        if (hudClockInterval) {
+            clearInterval(hudClockInterval);
+            hudClockInterval = null;
+        }
+    }
+
     function openFullscreenHud({ withVideo = false } = {}) {
         ensureChartsInitialized();
         if (hrLiveChart) {
@@ -8488,6 +8523,7 @@ textarea:focus {
 
         overlay.classList.add('active');
         overlay.setAttribute('aria-hidden', 'false');
+        startHudClock();
         try { applyHudChartPref(); } catch (_) {}
         workoutDisplayMode.view = 'hud';
         updateFullscreenHudEffortBg();
@@ -8500,6 +8536,7 @@ textarea:focus {
     }
 
     function closeFullscreenHud() {
+        stopHudClock();
         const overlay = document.getElementById('fullscreenHudOverlay');
         if (!overlay) return;
         overlay.classList.remove('active', 'with-video');

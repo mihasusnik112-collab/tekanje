@@ -177,3 +177,34 @@ test('Kompaktni HUD: elementi in pravila obstajajo', () => {
     assert.match(css, /vh/);
     assert.match(fnSrc('function toggleHudSpeedChart('), /setHudChartPref/);
 });
+
+test('HUD ura: oblika HH:MM:SS (24 h, vodilne ničle)', () => {
+    const c = load(['function formatClockHms(']);
+    assert.equal(c.formatClockHms(new Date(2026, 11, 9, 7, 5, 3)), '07:05:03');
+    assert.equal(c.formatClockHms(new Date(2026, 11, 9, 0, 0, 0)), '00:00:00');
+    assert.equal(c.formatClockHms(new Date(2026, 11, 9, 21, 45, 59)), '21:45:59');
+    assert.equal(c.formatClockHms(new Date(2026, 11, 9, 12, 0, 0)), '12:00:00');
+});
+
+test('HUD ura: en interval, zagon ob odprtju in počistitev ob zaprtju HUD', () => {
+    const el = { textContent: '' };
+    let created = 0, cleared = 0, seq = 0;
+    const c = load(['function formatClockHms(', 'function updateHudClock(', 'function startHudClock(', 'function stopHudClock('],
+        'let hudClockInterval = null;', {
+            document: { getElementById: (id) => (id === 'fsHudClock' ? el : null) },
+            setInterval: () => { created++; return ++seq; },
+            clearInterval: () => { cleared++; }
+        });
+    c.startHudClock();
+    assert.match(el.textContent, /^\d{2}:\d{2}:\d{2}$/);
+    c.startHudClock(); // ponovno odprtje ne ustvari drugega intervala
+    assert.equal(created, 2);
+    assert.equal(cleared, 1);
+    c.stopHudClock();
+    assert.equal(cleared, 2);
+    c.stopHudClock(); // brez intervala ne počisti ničesar
+    assert.equal(cleared, 2);
+    assert.match(fnSrc('function openFullscreenHud('), /startHudClock\(\)/);
+    assert.match(fnSrc('function closeFullscreenHud('), /stopHudClock\(\)/);
+    assert.ok(html.includes('id="fsHudClock"'));
+});
