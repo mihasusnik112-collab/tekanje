@@ -3355,10 +3355,10 @@
                 <div class="card-title" style="color: var(--accent-green); display: flex; align-items: center; gap: 0.5rem;">
                     🔑 Gemini AI API Nastavitve &amp; Ključ
                 </div>
-                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v71)</span>
+                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v72)</span>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.45;">
-                Povezavo preveriš s svojim ključem iz Google AI Studio. Ključ se shrani samo v tem brskalniku. Aplikacija vgrajenega ključa nima.
+                Povezavo preveriš s svojim ključem iz Google AI Studio. Ključ se shrani v tvoj račun in je na voljo na vseh tvojih napravah. Aplikacija vgrajenega ključa nima.
             </p>
             <div id="geminiApiKeyStatus" style="font-size: 0.85rem; margin-bottom: 0.35rem;">
                 Vnesi svoj Gemini API ključ in klikni Shrani. Vgrajenega ključa ni.
@@ -3380,7 +3380,7 @@
                     <button class="btn btn-secondary" onclick="clearGeminiApiKeyOverride()">🗑 Izbriši ključ</button>
                 </div>
                 <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.45rem;line-height:1.4;">
-                    💡 Ključ se shrani trajno v lokalni pomnilnik naprave za vse profile.
+                    💡 Ključ se shrani v tvoj račun in je na voljo na vseh tvojih napravah.
                 </div>
             </div>
         </div>
@@ -4845,7 +4845,7 @@
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v71';
+    const APP_BUILD = 'v72';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -5236,6 +5236,7 @@
         appBootstrapped = false;
         authRecoveryMode = false;
         clearUserScopedLocalStorage();
+        clearLocalGeminiApiKeyOnly();
         localStorage.removeItem('ble_last_auth_uid');
         userProfiles = {};
         currentUser = '';
@@ -5277,11 +5278,13 @@
             const lastUid = localStorage.getItem('ble_last_auth_uid');
             if (lastUid && lastUid !== authUser.id) {
                 clearUserScopedLocalStorage();
+                clearLocalGeminiApiKeyOnly();
                 userProfiles = {};
                 currentUser = '';
             }
             localStorage.setItem('ble_last_auth_uid', authUser.id);
             currentAuthUser = authUser;
+            syncGeminiApiKeyFromAuthUser(authUser);
 
             // Če lokalni profili še niso naloženi ali so prazni, začni s praznim objektom
             // (syncProfilesFromSupabase jih naloži iz oblaka ali ustvari začetni profil)
@@ -5656,6 +5659,7 @@
                 currentAuthUser = null;
                 appBootstrapped = false;
                 authRecoveryMode = false;
+                clearLocalGeminiApiKeyOnly();
                 updateAuthHeaderUi(null);
                 showAuthScreen('signin');
                 return;
@@ -8684,7 +8688,42 @@
         }
     }
 
-    function saveGeminiApiKey() {
+    function clearLocalGeminiApiKeyOnly() {
+        localStorage.removeItem('ble_gemini_api_key');
+        localStorage.removeItem('gemini_api_key');
+        localStorage.removeItem('ble_gemini_custom_key');
+        geminiModelsCache = null;
+        geminiApiKey = '';
+        const input = document.getElementById('geminiApiKeyInput');
+        if (input) input.value = '';
+        updateGeminiApiKeyStatus();
+    }
+
+    function syncGeminiApiKeyFromAuthUser(authUser) {
+        const meta = authUser?.user_metadata;
+        if (!meta || !Object.prototype.hasOwnProperty.call(meta, 'gemini_api_key')) {
+            return reloadGeminiApiKeyFromStorage();
+        }
+        const raw = meta.gemini_api_key;
+        if (typeof raw === 'string' && raw.trim()) {
+            const key = raw.trim();
+            geminiApiKey = key;
+            geminiQuotaBlockedUntil = 0;
+            geminiModelsCache = null;
+            localStorage.setItem('ble_gemini_api_key', key);
+            localStorage.removeItem('gemini_api_key');
+            localStorage.removeItem('ble_gemini_custom_key');
+            updateGeminiApiKeyStatus();
+            return key;
+        }
+        if (raw === null) {
+            clearLocalGeminiApiKeyOnly();
+            return '';
+        }
+        return reloadGeminiApiKeyFromStorage();
+    }
+
+    async function saveGeminiApiKey() {
         const input = document.getElementById('geminiApiKeyInput');
         const key = (input?.value || '').trim();
         if (!key || key.length < 15) {
@@ -8699,18 +8738,42 @@
         localStorage.removeItem('ble_gemini_custom_key');
         if (input) input.value = '';
         updateGeminiApiKeyStatus();
-        alert('Ključ je shranjen v tem brskalniku.');
+
+        if (supabaseClient && currentAuthUser) {
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({
+                    data: { gemini_api_key: key }
+                });
+                if (error) throw error;
+                if (data?.user) currentAuthUser = data.user;
+                alert('Ključ je shranjen v tvoj račun in je na voljo na vseh tvojih napravah.');
+                return;
+            } catch (e) {
+                console.warn('Gemini key metadata sync failed:', e);
+                alert('⚠️ Ključ je shranjen lokalno, sinhronizacija v račun pa ni uspela. Aplikacija deluje naprej z lokalnim ključem.');
+                return;
+            }
+        }
+        alert('Ključ je shranjen lokalno.');
     }
 
-    function clearGeminiApiKeyOverride() {
-        localStorage.removeItem('ble_gemini_api_key');
-        localStorage.removeItem('gemini_api_key');
-        localStorage.removeItem('ble_gemini_custom_key');
-        geminiModelsCache = null;
-        geminiApiKey = '';
-        const input = document.getElementById('geminiApiKeyInput');
-        if (input) input.value = '';
-        updateGeminiApiKeyStatus();
+    async function clearGeminiApiKeyOverride() {
+        clearLocalGeminiApiKeyOnly();
+        if (supabaseClient && currentAuthUser) {
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({
+                    data: { gemini_api_key: null }
+                });
+                if (error) throw error;
+                if (data?.user) currentAuthUser = data.user;
+                alert('Ključ je izbrisan iz tega brskalnika in iz tvojega računa.');
+                return;
+            } catch (e) {
+                console.warn('Gemini key metadata delete failed:', e);
+                alert('⚠️ Ključ je izbrisan lokalno, brisanje iz računa pa ni uspelo.');
+                return;
+            }
+        }
         alert('Ključ je izbrisan iz tega brskalnika. Za Gemini vnesi svoj ključ in klikni Shrani.');
     }
 
@@ -8719,7 +8782,7 @@
         if (!el) return;
         const stored = (localStorage.getItem('ble_gemini_api_key') || '').trim();
         if (stored) {
-            el.innerHTML = `<span style="color:var(--accent-green);font-weight:700;">✅ Osebni ključ je shranjen v tem brskalniku.</span>`;
+            el.innerHTML = `<span style="color:var(--accent-green);font-weight:700;">✅ Osebni ključ je shranjen v tvoj račun in pripravljen za uporabo.</span>`;
         } else {
             el.innerHTML = `<span style="color:var(--accent-red);">⚠️ Manjka Gemini API ključ. Vnesi svoj ključ zgoraj in klikni Shrani. Vgrajenega ključa ni.</span>`;
         }

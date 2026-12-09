@@ -90,6 +90,10 @@ const calculateTreadmillKcalSrc = extractFunctionSource(appScriptSource, 'functi
 const haversineDistanceSrc = extractFunctionSource(appScriptSource, 'function haversineDistance(');
 const parseGpxXmlSrc = extractFunctionSource(appScriptSource, 'function parseGpxXml(');
 const executeStepSrc = extractFunctionSource(appScriptSource, 'async function executeStep(');
+const clearLocalGeminiApiKeyOnlySrc = extractFunctionSource(appScriptSource, 'function clearLocalGeminiApiKeyOnly(');
+const syncGeminiApiKeyFromAuthUserSrc = extractFunctionSource(appScriptSource, 'function syncGeminiApiKeyFromAuthUser(');
+const saveGeminiApiKeySrc = extractFunctionSource(appScriptSource, 'async function saveGeminiApiKey(');
+const clearGeminiApiKeyOverrideSrc = extractFunctionSource(appScriptSource, 'async function clearGeminiApiKeyOverride(');
 
 /**
  * Minimalni XML DOMParser za GPX (podpira <name>, <trkpt lat lon> in <ele>) brez zunanjih knjižnic.
@@ -415,4 +419,140 @@ test('executeStep: 3 zaporedne sekunde hitrosti 0 na aktivni stezi sprožijo phy
     // 3. zaporedna sekunda brez hitrosti -> physical_stop
     await tick(1);
     assert.deepEqual(calls.stoppedReasons, ['physical_stop']);
+});
+
+// ============================================================================
+// 4. TESTI ZA SINHRONIZACIJO GEMINI API KLJUČA (Supabase Auth user_metadata)
+// ============================================================================
+function createGeminiKeyHarness(overrides = {}) {
+    const store = new Map();
+    const updateUserCalls = [];
+    const alerts = [];
+    const inputEl = { value: '' };
+
+    const localStorage = {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => { store.set(k, String(v)); },
+        removeItem: (k) => { store.delete(k); }
+    };
+
+    const ctx = vm.createContext({
+        Object,
+        console: { warn: () => {} },
+        localStorage,
+        geminiApiKey: '',
+        geminiQuotaBlockedUntil: 0,
+        geminiModelsCache: ['gemini-2.5-flash'],
+        currentAuthUser: { id: 'uid-123', email: 'test@example.com', user_metadata: {} },
+        supabaseClient: {
+            auth: {
+                updateUser: async (payload) => {
+                    updateUserCalls.push({ data: { gemini_api_key: payload?.data?.gemini_api_key } });
+                    return {
+                        data: {
+                            user: {
+                                id: 'uid-123',
+                                email: 'test@example.com',
+                                user_metadata: { gemini_api_key: payload?.data?.gemini_api_key }
+                            }
+                        },
+                        error: null
+                    };
+                }
+            }
+        },
+        document: {
+            getElementById: (id) => (id === 'geminiApiKeyInput' ? inputEl : null)
+        },
+        reloadGeminiApiKeyFromStorage: () => {
+            ctx.geminiApiKey = (localStorage.getItem('ble_gemini_api_key') || '').trim();
+            return ctx.geminiApiKey;
+        },
+        updateGeminiApiKeyStatus: () => {},
+        alert: (msg) => { alerts.push(msg); },
+        ...overrides
+    });
+
+    vm.runInContext(
+        [
+            clearLocalGeminiApiKeyOnlySrc,
+            syncGeminiApiKeyFromAuthUserSrc,
+            saveGeminiApiKeySrc,
+            clearGeminiApiKeyOverrideSrc
+        ].join('\n'),
+        ctx
+    );
+
+    return { ctx, store, inputEl, updateUserCalls, alerts };
+}
+
+test('syncGeminiApiKeyFromAuthUser: ob prijavi/seansi vpiše ključ iz user_metadata v lokalni pomnilnik', () => {
+    const { ctx, store } = createGeminiKeyHarness();
+    const key = 'AIzaSyTestCrossDeviceKey123456';
+
+    const loaded = ctx.syncGeminiApiKeyFromAuthUser({
+        id: 'uid-123',
+        user_metadata: { gemini_api_key: key }
+    });
+
+    assert.equal(loaded, key);
+    assert.equal(ctx.geminiApiKey, key);
+    assert.equal(store.get('ble_gemini_api_key'), key);
+});
+
+test('saveGeminiApiKey: shrani ključ lokalno in v Supabase Auth user_metadata', async () => {
+    const { ctx, store, inputEl, updateUserCalls, alerts } = createGeminiKeyHarness();
+    const key = 'AIzaSySavedKeyForAllDevices999';
+    inputEl.value = key;
+
+    await ctx.saveGeminiApiKey();
+
+    assert.equal(ctx.geminiApiKey, key);
+    assert.equal(store.get('ble_gemini_api_key'), key);
+    assert.equal(inputEl.value, '');
+    assert.deepEqual(updateUserCalls, [{ data: { gemini_api_key: key } }]);
+    assert.ok(alerts[0] && alerts[0].includes('vseh tvojih napravah'));
+});
+
+test('saveGeminiApiKey: ob napaki metadata zapisa ohrani lokalni ključ in pokaže opozorilo', async () => {
+    const { ctx, store, inputEl, alerts } = createGeminiKeyHarness({
+        supabaseClient: {
+            auth: {
+                updateUser: async () => ({ data: null, error: new Error('Network offline') })
+            }
+        }
+    });
+    const key = 'AIzaSyOfflineFallbackKey12345';
+    inputEl.value = key;
+
+    await ctx.saveGeminiApiKey();
+
+    assert.equal(ctx.geminiApiKey, key);
+    assert.equal(store.get('ble_gemini_api_key'), key);
+    assert.ok(alerts[0] && alerts[0].includes('lokalno') && alerts[0].includes('ni uspela'));
+});
+
+test('clearGeminiApiKeyOverride: pobriše ključ lokalno in nastavi gemini_api_key na null v metadata', async () => {
+    const { ctx, store, updateUserCalls, alerts } = createGeminiKeyHarness();
+    store.set('ble_gemini_api_key', 'AIzaSyExistingKey123456789');
+    ctx.geminiApiKey = 'AIzaSyExistingKey123456789';
+
+    await ctx.clearGeminiApiKeyOverride();
+
+    assert.equal(ctx.geminiApiKey, '');
+    assert.equal(store.has('ble_gemini_api_key'), false);
+    assert.deepEqual(updateUserCalls, [{ data: { gemini_api_key: null } }]);
+    assert.ok(alerts[0] && alerts[0].includes('iz tvojega računa'));
+});
+
+test('clearLocalGeminiApiKeyOnly (odjava): pobriše ključ samo lokalno brez klica updateUser', () => {
+    const { ctx, store, updateUserCalls } = createGeminiKeyHarness();
+    store.set('ble_gemini_api_key', 'AIzaSyKeepInCloudKey123456');
+    ctx.geminiApiKey = 'AIzaSyKeepInCloudKey123456';
+
+    ctx.clearLocalGeminiApiKeyOnly();
+
+    assert.equal(ctx.geminiApiKey, '');
+    assert.equal(store.has('ble_gemini_api_key'), false);
+    assert.equal(updateUserCalls.length, 0, 'Odjava ne sme brisati ključa v user_metadata');
 });

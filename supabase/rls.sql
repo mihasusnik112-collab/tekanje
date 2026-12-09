@@ -47,24 +47,7 @@ DO $$
 DECLARE
     con_name text;
 BEGIN
-    -- Odstrani morebitno staro UNIQUE omejitev samo na stolpcu (name)
-    FOR con_name IN
-        SELECT c.conname
-        FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        JOIN pg_namespace n ON n.oid = t.relnamespace
-        WHERE n.nspname = 'public'
-          AND t.relname = 'profiles'
-          AND c.contype = 'u'
-          AND array_length(c.conkey, 1) = 1
-          AND (
-              SELECT a.attname
-              FROM pg_attribute a
-              WHERE a.attrelid = t.oid AND a.attnum = c.conkey[1]
-          ) = 'name'
-    LOOP
-        EXECUTE format('ALTER TABLE public.profiles DROP CONSTRAINT %I', con_name);
-    END LOOP;
+    -- UNIQUE (name) ostane, ker se nanj sklicuje workouts.user_name_fkey.
 
     -- Dodaj kompozitno UNIQUE omejitev (user_id, name), če še ne obstaja
     IF NOT EXISTS (
