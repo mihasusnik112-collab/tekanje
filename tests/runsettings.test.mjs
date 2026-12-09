@@ -116,7 +116,7 @@ test('Nastavitve teka: shrani se ob spremembi in se obnovi po profilu', () => {
     e.els.wizAudioSelect.value = 'https://a/1';
     e.listeners.change({ target: { id: 'wizProgramSelect' } });
     const saved = JSON.parse(e.store['ble_run_settings_v1_Miha']);
-    assert.deepEqual({ ...saved, at: 0 }, { v: 1, mode: 'program', progChoice: 'zone2', useVideo: true, videoUrl: 'https://v/1', useHud: false, audioUrl: 'https://a/1', at: 0 });
+    assert.deepEqual({ ...saved, at: 0 }, { v: 1, mode: 'program', progChoice: 'zone2', useVideo: true, videoUrl: 'https://v/1', useHud: false, audioUrl: 'https://a/1', showSpeedChart: false, at: 0 });
     assert.ok(saved.at > 0);
 
     // drug profil nima nastavitev → privzeto, nič iz prejšnjega profila
@@ -217,4 +217,13 @@ test('Nastavitve teka: zagon čarovnika shrani nastavitve, HITRI TEK uporablja s
     assert.ok(sp.includes('applyRunSettingsToUi'));
     const cloud = fnSrc('async function saveProfileMetaToSupabase(');
     assert.ok(cloud.includes('runSettings'));
+});
+test('Nastavitve teka: preklop HUD grafa ostane ohranjen, ko čarovnik shrani nastavitve', () => {
+    const e = makeEnv({ ble_run_settings_v1_Miha: JSON.stringify({ mode: 'manual', showSpeedChart: true, at: 5 }) });
+    e.ctx.initRunSettingsAutosave();
+    e.els.wizUseFullscreenHud.checked = false;
+    e.listeners.change({ target: { id: 'wizUseFullscreenHud' } });
+    const saved = JSON.parse(e.store['ble_run_settings_v1_Miha']);
+    assert.equal(saved.showSpeedChart, true);
+    assert.equal(saved.useHud, false);
 });

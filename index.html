@@ -2932,6 +2932,112 @@ textarea:focus {
     }
 }
     </style>
+
+<style id="hudCompactV78">
+/* v78: kompaktni HUD DISPLAY (ležeča tablica ~1280x800 brez drsenja) */
+#fullscreenHudOverlay { --hud-gap: clamp(0.3rem, 1.1vh, 0.65rem); gap: var(--hud-gap);
+    padding: max(0.4rem, env(safe-area-inset-top, 0px)) max(0.6rem, env(safe-area-inset-right, 0px)) max(0.4rem, env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-left, 0px)); }
+#fullscreenHudOverlay .fullscreen-hud-top { flex-wrap: nowrap; gap: 0.5rem; }
+#fullscreenHudOverlay .fullscreen-hud-title { font-size: clamp(0.85rem, 2.2vh, 1.05rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#fullscreenHudOverlay .fullscreen-hud-actions { flex-shrink: 0; }
+#fullscreenHudOverlay .fullscreen-hud-top .btn { padding: 0.25rem 0.6rem !important; min-height: clamp(34px, 5.2vh, 44px); font-size: 0.85rem; }
+#fullscreenHudOverlay .fullscreen-hud-top .hud-icon-btn { min-width: 2.4rem; padding: 0.25rem 0.5rem !important; }
+#fullscreenHudOverlay .fullscreen-hud-top .workout-view-switcher-inline .btn { padding: 0.25rem 0.6rem !important; }
+#fullscreenHudOverlay.hud-music-playing #fsHudMusicToggle { border-color: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.55); }
+#fullscreenHudOverlay.hud-show-chart #fsHudChartToggle { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.45); }
+#fullscreenHudOverlay.hud-music-open #fsHudMusicToggle { background: rgba(168, 85, 247, 0.35); }
+
+/* glasbena vrstica: skrita, dokler ne igra ali je ročno odprta */
+#fullscreenHudOverlay > .hud-music-bar { display: none; flex-direction: row; align-items: center; gap: 0.5rem; padding: 0.3rem 0.6rem; flex-wrap: nowrap; border-radius: 0.7rem; }
+#fullscreenHudOverlay.hud-music-open > .hud-music-bar,
+#fullscreenHudOverlay.hud-music-playing > .hud-music-bar { display: flex; }
+#fullscreenHudOverlay > .hud-music-bar .hud-music-title { flex: 1 1 auto; min-width: 0; font-size: 0.85rem; min-height: 0; }
+#fullscreenHudOverlay > .hud-music-bar .hud-music-controls { flex-wrap: nowrap; flex-shrink: 0; gap: 0.3rem; }
+#fullscreenHudOverlay > .hud-music-bar .hud-music-controls .btn { padding: 0.2rem 0.5rem; min-height: 32px; }
+#fullscreenHudOverlay > .hud-music-bar .hud-music-controls span { display: none; }
+#fullscreenHudOverlay > .hud-music-bar select { display: none; width: auto; flex: 0 1 36%; min-width: 0; }
+#fullscreenHudOverlay.hud-music-open > .hud-music-bar select { display: block; }
+
+#fullscreenHudOverlay .fullscreen-hud-body { gap: var(--hud-gap); }
+#fullscreenHudOverlay .fullscreen-hud-panel { padding: clamp(0.35rem, 1.1vh, 0.7rem); min-height: 0; overflow: auto; }
+#fullscreenHudOverlay .fullscreen-hud-panel:not(#fsHudVideoPanel) { gap: var(--hud-gap) !important; }
+
+/* 4 velike metrike */
+#fullscreenHudOverlay .hud-hero-metrics { gap: clamp(0.3rem, 1vh, 0.6rem); }
+#fullscreenHudOverlay .hud-hero-card { padding: clamp(0.25rem, 1.2vh, 0.6rem) 0.4rem; border-radius: 0.9rem; }
+#fullscreenHudOverlay .hud-hero-card .metric-label { font-size: clamp(0.62rem, 1.5vh, 0.76rem); }
+#fullscreenHudOverlay .hud-hero-card .metric-value { font-size: clamp(2rem, min(11vh, 7vw), 4.4rem) !important; line-height: 1; }
+#fullscreenHudOverlay.with-video .hud-hero-card .metric-value { font-size: clamp(1.6rem, min(9vh, 4.2vw), 3.2rem) !important; }
+#fullscreenHudOverlay .hud-hero-card .metric-unit { font-size: clamp(0.6rem, 1.5vh, 0.74rem); }
+#fullscreenHudOverlay .hud-pace { margin-left: 0.35rem; color: #a7f3d0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#fullscreenHudOverlay .hud-pace:empty { display: none; }
+/* barvanje utripa glede na ciljno cono */
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-in { border-color: #22c55e; background: radial-gradient(circle at top, rgba(34, 197, 94, 0.32), rgba(8, 12, 20, 0.72)); }
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-in .metric-value { color: #86efac; text-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-above { border-color: #f97316; background: radial-gradient(circle at top, rgba(249, 115, 22, 0.34), rgba(8, 12, 20, 0.72)); }
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-above .metric-value { color: #fdba74; text-shadow: 0 0 20px rgba(249, 115, 22, 0.5); }
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-high { border-color: #ef4444; background: radial-gradient(circle at top, rgba(239, 68, 68, 0.42), rgba(8, 12, 20, 0.72)); }
+#fullscreenHudOverlay .hud-hero-card.hr-hero.hr-t-high .metric-value { color: #fecaca; text-shadow: 0 0 22px rgba(239, 68, 68, 0.65); }
+
+/* naklon, kalorije, kadenca: tanka vrstica */
+#fullscreenHudOverlay .hud-secondary-metrics { display: flex; gap: 0.4rem; }
+#fullscreenHudOverlay .hud-secondary-metrics .metric-card { flex: 1; display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 0.35rem; padding: 0.15rem 0.5rem; min-height: 0; border-radius: 0.7rem; }
+#fullscreenHudOverlay .hud-secondary-metrics .metric-label { font-size: 0.66rem; margin: 0; }
+#fullscreenHudOverlay .hud-secondary-metrics .metric-value { font-size: clamp(1rem, 3vh, 1.4rem) !important; margin: 0; line-height: 1.1; }
+#fullscreenHudOverlay .hud-secondary-metrics .metric-unit { font-size: 0.62rem; margin: 0; }
+
+/* hitrost + naklon steze v eni nizki vrstici */
+#fullscreenHudOverlay .hud-live-controls { display: flex !important; gap: 0.4rem; }
+#fullscreenHudOverlay .hud-ctrl-group { flex-direction: row; align-items: center; gap: 0.5rem; padding: 0.25rem 0.5rem; border-radius: 0.8rem; }
+#fullscreenHudOverlay .hud-ctrl-group:first-child { flex: 1.7 1 0; }
+#fullscreenHudOverlay .hud-ctrl-group:last-child { flex: 1 1 0; }
+#fullscreenHudOverlay .hud-ctrl-label { flex-direction: column; align-items: flex-start; font-size: 0.58rem; min-width: 3.3rem; line-height: 1.15; }
+#fullscreenHudOverlay .hud-ctrl-label span:last-child { display: none; }
+#fullscreenHudOverlay .hud-ctrl-btns { flex: 1; gap: 0.3rem; }
+#fullscreenHudOverlay .hud-tactile-btn { min-height: clamp(38px, 6.2vh, 54px); font-size: clamp(0.85rem, 2.2vh, 1.05rem) !important; border-radius: 0.65rem; }
+
+/* tanek program: ime koraka/čas v traku */
+#fullscreenHudOverlay #fsHudProgramProgress { position: relative; padding: 0 !important; border-radius: 0.5rem; overflow: hidden; height: clamp(26px, 4.4vh, 36px); flex-shrink: 0; }
+#fullscreenHudOverlay #fsHudProgramProgress .hud-program-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fullscreenHudOverlay #fsHudProgramProgress .hud-program-progress-label { position: absolute; inset: 0; z-index: 2; align-items: center; margin: 0; padding: 0 0.6rem; gap: 0.6rem; font-size: clamp(0.62rem, 1.7vh, 0.78rem); font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
+.hud-next-step { display: none; padding: 0.05rem 0.5rem; border-radius: 999px; background: rgba(245, 158, 11, 0.9); color: #111827; font-weight: 800; text-shadow: none; white-space: nowrap; }
+.hud-next-step.on { display: inline-block; animation: hrZonePulse 1.1s ease-in-out infinite; }
+
+#fullscreenHudOverlay #fsHudProgramSvg text { display: none; }
+
+/* utrip: nižji graf, tanka cona */
+#fullscreenHudOverlay .hr-hud-panel { flex: 1 1 auto; min-height: clamp(110px, 20vh, 9999px); display: flex; flex-direction: column; padding: 0.35rem 0.6rem; }
+#fullscreenHudOverlay .hr-hud-header { flex-wrap: nowrap; align-items: center; margin-bottom: 0.2rem; gap: 0.75rem; }
+#fullscreenHudOverlay .hr-hud-header > div:first-child { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+#fullscreenHudOverlay .hr-hud-header > div:first-child > div:first-child { margin: 0 !important; font-size: 0.62rem !important; }
+#fullscreenHudOverlay .hr-hud-bpm { font-size: clamp(1.3rem, 4vh, 1.9rem); }
+#fullscreenHudOverlay .hr-hud-zone-badge { margin-top: 0 !important; padding: 0.15rem 0.55rem; font-size: 0.7rem; }
+#fullscreenHudOverlay .hr-hud-meta { display: flex; gap: 0.8rem; font-size: 0.66rem; line-height: 1.2; white-space: nowrap; }
+#fullscreenHudOverlay .hr-hud-meta > div { margin: 0 !important; }
+#fullscreenHudOverlay .hr-chart-box { flex: 1 1 auto; height: auto !important; min-height: 60px; position: relative; }
+#fullscreenHudOverlay .hr-chart-box canvas { position: absolute; inset: 0.25rem; width: calc(100% - 0.5rem) !important; height: calc(100% - 0.5rem) !important; }
+#fullscreenHudOverlay .hr-zone-strip { margin-top: 0.3rem; gap: 0.2rem; flex-shrink: 0; }
+#fullscreenHudOverlay .hr-zone-cell { padding: 0.12rem 0.1rem; font-size: 0.58rem; line-height: 1.1; border-radius: 0.35rem; }
+#fullscreenHudOverlay .hr-zone-cell .z-range { display: inline; margin: 0 0 0 0.2rem; font-size: 0.54rem; }
+#fullscreenHudOverlay #fsZone2AutoBanner { padding: 0.35rem 0.6rem; }
+
+/* graf hitrosti/naklona: privzeto skrit */
+#fullscreenHudOverlay:not(.hud-show-chart) #fsHudSpeedChartWrap { display: none; }
+#fullscreenHudOverlay #fsHudSpeedChartWrap { flex-shrink: 0; }
+#fullscreenHudOverlay #fsHudSpeedChartWrap .chart-box { height: clamp(80px, 14vh, 140px) !important; }
+
+#fullscreenHudOverlay #fsHudProgramStepLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+#fullscreenHudOverlay #fsHudProgramTimeLabel { white-space: nowrap; flex-shrink: 0; }
+#fullscreenHudOverlay .hud-secondary-metrics .metric-card { min-width: 0; }
+
+@media (max-width: 760px) {
+    #fullscreenHudOverlay .hud-secondary-metrics .metric-unit { display: none; }
+    #fullscreenHudOverlay .hud-secondary-metrics .metric-card { padding: 0.15rem 0.25rem; gap: 0.2rem; }
+    #fullscreenHudOverlay .hud-live-controls { flex-wrap: wrap; }
+    #fullscreenHudOverlay .hud-ctrl-group { flex: 1 1 100% !important; }
+    #fullscreenHudOverlay .fullscreen-hud-top { flex-wrap: wrap; }
+}
+</style>
 </head>
 <body>
 <div id="appToastContainer" class="app-toast-container" role="status" aria-live="polite"></div>
@@ -3302,6 +3408,7 @@ textarea:focus {
                     <div class="hud-program-progress" id="hudProgramProgress">
                         <div class="hud-program-progress-label">
                             <span id="hudProgramStepLabel">Intervalni program</span>
+                            <span class="hud-next-step" id="hudNextStep"></span>
                             <span id="hudProgramTimeLabel">0:00 / 0:00</span>
                         </div>
                         <svg class="hud-program-svg" id="hudProgramSvg" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
@@ -3339,7 +3446,9 @@ textarea:focus {
     <div id="fullscreenHudOverlay" class="fullscreen-hud" aria-hidden="true">
         <div class="fullscreen-hud-top">
             <div class="fullscreen-hud-title">📊 HUD DISPLAY — <span id="fsHudUserLabel">Uporabnik</span></div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <div class="fullscreen-hud-actions" style="display:flex;gap:0.4rem;align-items:center;">
+                <button type="button" class="btn btn-secondary hud-icon-btn" id="fsHudMusicToggle" onclick="toggleHudMusicBar()" title="Glasba (YouTube skladbe)" aria-label="Glasba">🎵</button>
+                <button type="button" class="btn btn-secondary hud-icon-btn" id="fsHudChartToggle" onclick="toggleHudSpeedChart()" title="Graf hitrosti in naklona" aria-label="Graf hitrosti in naklona">📈</button>
                 <div class="workout-view-switcher-inline" id="fsHudViewSwitch">
                     <button class="btn btn-purple active-view" style="padding:0.5rem 0.85rem;" onclick="setWorkoutView('hud')" id="fsBtnViewHud" title="Celozaslonski HUD">📊 HUD</button>
                     <button class="btn btn-secondary" style="padding:0.5rem 0.85rem;" onclick="setWorkoutView('video')" id="fsBtnViewVideo" title="Video HUD Cel Zaslon">📺 Video</button>
@@ -3372,7 +3481,7 @@ textarea:focus {
                     <div class="hud-hero-card speed-hero">
                         <div class="metric-label">Hitrost</div>
                         <div class="metric-value" id="valSpeed">0.0</div>
-                        <div class="metric-unit">km/h</div>
+                        <div class="metric-unit">km/h <span class="hud-pace" id="valPace"></span></div>
                     </div>
                     <div class="hud-hero-card">
                         <div class="metric-label">Čas</div>
@@ -3439,6 +3548,7 @@ textarea:focus {
                 <div class="hud-program-progress" id="fsHudProgramProgress" style="position:relative;left:auto;right:auto;bottom:auto;display:none;">
                     <div class="hud-program-progress-label">
                         <span id="fsHudProgramStepLabel">Intervalni program</span>
+                        <span class="hud-next-step" id="fsHudNextStep"></span>
                         <span id="fsHudProgramTimeLabel">0:00 / 0:00</span>
                     </div>
                     <svg class="hud-program-svg" id="fsHudProgramSvg" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
@@ -3498,7 +3608,7 @@ textarea:focus {
                     </div>
                 </div>
 
-                <div>
+                <div id="fsHudSpeedChartWrap">
                     <div style="font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.8);margin-bottom:0.35rem;">📈 Hitrost &amp; naklon</div>
                     <div class="chart-box" style="height:140px;background:rgba(0,0,0,0.2);border-radius:0.75rem;padding:0.35rem;">
                         <canvas id="liveChart"></canvas>
@@ -5385,7 +5495,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=77')
+            navigator.serviceWorker.register('./sw.js?v=78')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5442,7 +5552,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v77';
+    const APP_BUILD = 'v78';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -5504,7 +5614,8 @@ textarea:focus {
             'my_saved_yt_videos',
             'my_playlist_shared_v1',
             'my_saved_gpx_routes',
-            'ble_workout_samples_v1'
+            'ble_workout_samples_v1',
+            'ble_workout_splits_v1'
         ];
         exactKeys.forEach(k => localStorage.removeItem(k));
         const prefixes = [
@@ -6309,6 +6420,7 @@ textarea:focus {
     async function requestWorkoutWakeLock() {
         try {
             if ('wakeLock' in navigator) {
+                if (wakeLockSentinel && !wakeLockSentinel.released) return; // že aktivno, brez podvajanja
                 wakeLockSentinel = await navigator.wakeLock.request('screen');
                 wakeLockSentinel.addEventListener('release', () => {
                     wakeLockSentinel = null;
@@ -7102,6 +7214,8 @@ textarea:focus {
         if (el) el.textContent = text;
         const fsEl = document.getElementById('fsHudTrackTitle');
         if (fsEl) fsEl.textContent = text;
+        const hudOverlay = document.getElementById('fullscreenHudOverlay');
+        if (hudOverlay) hudOverlay.classList.toggle('hud-music-playing', !!currentPlayingAudioTitle);
         syncHudPlaylistSelectValue();
         updateHudMusicPlayButton();
     }
@@ -7816,6 +7930,7 @@ textarea:focus {
             videoUrl: str(raw.videoUrl) || 'none',
             useHud: raw.useHud !== false,
             audioUrl: str(raw.audioUrl) || 'none',
+            showSpeedChart: !!raw.showSpeedChart,
             at: Number(raw.at) || 0
         };
     }
@@ -7847,6 +7962,8 @@ textarea:focus {
         const cur = collectRunSettingsFromUi();
         if (!cur) return null;
         cur.at = Date.now();
+        const prevSaved = sanitizeRunSettings(readJsonStorage(getRunSettingsKey(), null));
+        cur.showSpeedChart = !!prevSaved?.showSpeedChart; // nastavitev HUD grafa ostane (ni v čarovniku)
         try { localStorage.setItem(getRunSettingsKey(), JSON.stringify(cur)); } catch (_) {}
         scheduleRunSettingsCloudPush(currentUser);
         return cur;
@@ -8213,6 +8330,7 @@ textarea:focus {
     }
 
     function updateHrHudUi(hr = currentHr) {
+        try { applyHrCardTargetColor(hr); } catch (_) {}
         const maxHr = getProfileMaxHr();
         const info = getHrZoneInfo(hr, maxHr);
         const bpmEl = document.getElementById('hrHudBpmValue');
@@ -8370,6 +8488,7 @@ textarea:focus {
 
         overlay.classList.add('active');
         overlay.setAttribute('aria-hidden', 'false');
+        try { applyHudChartPref(); } catch (_) {}
         workoutDisplayMode.view = 'hud';
         updateFullscreenHudEffortBg();
         if (isProgramActive) buildHudProgramProgressTrack();
@@ -13554,6 +13673,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 startTime = Date.now();
                 startTimer();
                 isWorkoutActive = true;
+                requestWorkoutWakeLock(); // tek, ki se je začel na konzoli steze
                 const stopBtn = document.getElementById('btnStopWorkout');
                 if (stopBtn) stopBtn.disabled = false;
                 updateLiveMusicBarVisibility();
@@ -13591,6 +13711,8 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             workoutLog = [];
             zeroSpeedStreak = 0;
             zoneTimes = { ogrevanje: 0, fatburn: 0, aerobno: 0, anaerobno: 0, ekstremno: 0 };
+            kmSplits = [];
+            kmSplitState = { nextKm: 1, lastSec: 0 };
         }
         lastWorkoutTickMs = Date.now();
         if (workoutTickInterval) clearInterval(workoutTickInterval);
@@ -13647,6 +13769,136 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         return Math.min(Math.max(0, sum / n), maxInclineLimit);
     }
 
+    // ===== HUD v78: tempo, ciljna cona utripa, medčasi po km, napoved koraka, kompaktni HUD =====
+    let kmSplits = [];
+    let kmSplitState = { nextKm: 1, lastSec: 0 };
+    let nextStepCueKey = '';
+
+    /** Tempo v min/km (npr. "6:18 /km"); pri hitrosti < 1 km/h prazno. */
+    function formatPaceMinKm(speedKmh) {
+        const v = Number(speedKmh);
+        if (!(v >= 1)) return '';
+        const total = Math.round(3600 / v);
+        return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} /km`;
+    }
+
+    function formatSplitTime(sec) {
+        const t = Math.max(0, Math.round(Number(sec) || 0));
+        return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    }
+
+    const HR_WELL_ABOVE_BPM = 10;
+
+    /** 'none' | 'below' | 'in' | 'above' (nad zgornjo mejo) | 'high' (več kot HR_WELL_ABOVE_BPM nad mejo). */
+    function hrTargetStatus(hr, minBpm, maxBpm) {
+        const h = Number(hr) || 0;
+        if (h <= 0 || !(maxBpm > 0)) return 'none';
+        if (h < minBpm) return 'below';
+        if (h <= maxBpm) return 'in';
+        return h <= maxBpm + HR_WELL_ABOVE_BPM ? 'above' : 'high';
+    }
+
+    /** Ciljna cona = cona 2 (60–70 % max HR) – enaka kot pri Coni 2 programu in privzeti profilni coni. */
+    function applyHrCardTargetColor(hr) {
+        const card = document.querySelector('#fullscreenHudOverlay .hud-hero-card.hr-hero');
+        if (!card) return;
+        const r = getZone2TargetBpmRange();
+        const st = hrTargetStatus(hr, r.minBpm, r.maxBpm);
+        card.classList.toggle('hr-t-in', st === 'in');
+        card.classList.toggle('hr-t-above', st === 'above');
+        card.classList.toggle('hr-t-high', st === 'high');
+    }
+
+    /** Zazna dokončane polne kilometre; spremeni state ({nextKm,lastSec}) in vrne [{km, sec}]. */
+    function detectKmSplits(state, distanceKm, elapsedSec) {
+        const out = [];
+        const dist = Number(distanceKm) || 0;
+        const crossed = [];
+        let k = state.nextKm;
+        while (dist >= k) { crossed.push(k); k++; }
+        if (!crossed.length) return out;
+        const each = Math.max(0, (elapsedSec - state.lastSec) / crossed.length);
+        crossed.forEach((km) => out.push({ km, sec: Math.round(each) }));
+        state.nextKm = k;
+        state.lastSec = elapsedSec;
+        return out;
+    }
+
+    function trackKmSplits() {
+        if (!startTime) return;
+        const elapsed = (Date.now() - startTime) / 1000;
+        const found = detectKmSplits(kmSplitState, currentDistance, elapsed);
+        found.forEach((sp) => {
+            kmSplits.push(sp);
+            const pace = sp.sec > 0 ? ` · ${formatPaceMinKm(3600 / sp.sec)}` : '';
+            try { showAppToast(`🏁 ${sp.km}. km: ${formatSplitTime(sp.sec)}${pace}`, 'success', 4000); } catch (_) {}
+        });
+    }
+
+    function getLocalWorkoutSplitsMap() {
+        try { return JSON.parse(localStorage.getItem('ble_workout_splits_v1') || '{}') || {}; } catch (_) { return {}; }
+    }
+
+    function getLocalWorkoutSplits(workoutId) {
+        if (!workoutId) return [];
+        const e = getLocalWorkoutSplitsMap()[String(workoutId)];
+        return Array.isArray(e?.splits) ? e.splits : [];
+    }
+
+    function saveLocalWorkoutSplits(workoutId, splits) {
+        if (!workoutId || !Array.isArray(splits) || !splits.length) return;
+        try {
+            const map = getLocalWorkoutSplitsMap();
+            map[String(workoutId)] = { ts: Date.now(), splits };
+            const keys = Object.keys(map).sort((a, b) => (map[a]?.ts || 0) - (map[b]?.ts || 0));
+            while (keys.length > 60) delete map[keys.shift()];
+            localStorage.setItem('ble_workout_splits_v1', JSON.stringify(map));
+        } catch (e) {
+            console.warn('Local workout splits save:', e);
+        }
+    }
+
+    /** "Čez 10 s: 6,0 km/h, 2 %" */
+    function formatNextStepPreview(step, secLeft) {
+        if (!step) return '';
+        const n = (v, d) => Number(v || 0).toFixed(d).replace('.', ',');
+        return `Čez ${Math.max(0, Math.ceil(secLeft))} s: ${n(step.speed, 1)} km/h, ${n(step.incline, 0 + (Number(step.incline) % 1 ? 1 : 0))} %`;
+    }
+
+    function playNextStepCue() {
+        try { playCountdownBeep(false); } catch (_) {}
+        try { if (navigator.vibrate) navigator.vibrate(120); } catch (_) {}
+    }
+
+    function toggleHudMusicBar() {
+        const o = document.getElementById('fullscreenHudOverlay');
+        if (o) o.classList.toggle('hud-music-open');
+    }
+
+    function applyHudChartPref() {
+        const o = document.getElementById('fullscreenHudOverlay');
+        if (!o) return;
+        const on = !!readRunSettings()?.showSpeedChart;
+        o.classList.toggle('hud-show-chart', on);
+        requestAnimationFrame(() => { try { if (liveChart) liveChart.resize(); } catch (_) {} });
+    }
+
+    /** Preklop grafa se shrani med nastavitve teka profila (enak mehanizem kot program/video/HUD). */
+    function setHudChartPref(on) {
+        const cur = readRunSettings() || sanitizeRunSettings({});
+        cur.showSpeedChart = !!on;
+        cur.at = Date.now();
+        try { localStorage.setItem(getRunSettingsKey(), JSON.stringify(cur)); } catch (_) {}
+        scheduleRunSettingsCloudPush(currentUser);
+    }
+
+    function toggleHudSpeedChart() {
+        const o = document.getElementById('fullscreenHudOverlay');
+        if (!o) return;
+        setHudChartPref(!o.classList.contains('hud-show-chart'));
+        applyHudChartPref();
+    }
+
     function workoutMetricsTick() {
         if (!isTreadmillControllable() && !isWorkoutActive && !startTime) return;
 
@@ -13665,6 +13917,8 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             const inclinePct = Number(currentIncline) || 0;
             totalCalories += calculateTreadmillKcal(realWeightKg, spd, inclinePct, dtSec / 60, false) * bmrFactor;
         }
+
+        if (startTime && isWorkoutActive) trackKmSplits();
 
         // Kadenca (ocena iz hitrosti)
         const cadenceSpm = spd > 0.5 ? Math.round(110 + (spd * 7)) : 0;
@@ -13738,6 +13992,8 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const distEl = document.getElementById('valDistance');
         const calEl = document.getElementById('valCalories');
         if (speedEl) speedEl.textContent = spd.toFixed(1);
+        const paceEl = document.getElementById('valPace');
+        if (paceEl) paceEl.textContent = formatPaceMinKm(spd);
         if (inclineEl) inclineEl.textContent = currentIncline.toFixed(1);
         if (distEl) distEl.textContent = currentDistance.toFixed(2);
         if (calEl) calEl.textContent = Math.round(totalCalories);
@@ -14805,11 +15061,28 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     function updateHudProgramProgress() {
         const state = getProgramProgressState();
         const wraps = [
-            { wrapId: 'hudProgramProgress', stepId: 'hudProgramStepLabel', timeId: 'hudProgramTimeLabel', cursorId: 'hudProgramCursor' },
-            { wrapId: 'fsHudProgramProgress', stepId: 'fsHudProgramStepLabel', timeId: 'fsHudProgramTimeLabel', cursorId: 'fsHudProgramCursor' }
+            { wrapId: 'hudProgramProgress', stepId: 'hudProgramStepLabel', timeId: 'hudProgramTimeLabel', cursorId: 'hudProgramCursor', nextId: 'hudNextStep' },
+            { wrapId: 'fsHudProgramProgress', stepId: 'fsHudProgramStepLabel', timeId: 'fsHudProgramTimeLabel', cursorId: 'fsHudProgramCursor', nextId: 'fsHudNextStep' }
         ];
 
-        wraps.forEach(({ wrapId, stepId, timeId, cursorId }) => {
+        // Napoved naslednjega koraka v zadnjih 10 s (+ kratek pisk/vibracija enkrat na korak)
+        const nextStep = state ? programSteps[currentStepIdx + 1] : null;
+        const nextText = (state && nextStep && stepTimeRemaining > 0 && stepTimeRemaining <= 10)
+            ? formatNextStepPreview(nextStep, stepTimeRemaining) : '';
+        if (nextText && (programSteps[currentStepIdx]?.duration || 0) > 10) {
+            const cueKey = `${startTime}:${currentStepIdx}`;
+            if (nextStepCueKey !== cueKey) {
+                nextStepCueKey = cueKey;
+                playNextStepCue();
+            }
+        }
+
+        wraps.forEach(({ wrapId, stepId, timeId, cursorId, nextId }) => {
+            const nextEl = document.getElementById(nextId);
+            if (nextEl) {
+                nextEl.textContent = nextText;
+                nextEl.classList.toggle('on', !!nextText);
+            }
             const wrap = document.getElementById(wrapId);
             if (!wrap) return;
 
@@ -15331,6 +15604,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             sessionWorkoutLog,
             sessionSamples: downsampleWorkoutLogTo5s(sessionWorkoutLog, 5),
             sessionZoneTimes,
+            sessionSplits: kmSplits.map((sp) => ({ ...sp })),
             sessionAvgHr,
             sessionMaxHr,
             sessionAvgIncline,
@@ -15412,6 +15686,8 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         totalCalories = 0.0;
         workoutLog = [];
         zoneTimes = { ogrevanje: 0, fatburn: 0, aerobno: 0, anaerobno: 0, ekstremno: 0 };
+        kmSplits = [];
+        kmSplitState = { nextKm: 1, lastSec: 0 };
         hasHadSpeedBefore = false;
         treadmillBeltStarted = false;
         lastWorkoutFinishedAt = Date.now();
@@ -15528,6 +15804,13 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             { key: 'ekstremno', label: `Z5 Maksimalno (>${z4Max} BPM)`, color: '#ef4444' }
         ];
         const totalZoneSec = zoneDefs.reduce((sum, z) => sum + (zTimes[z.key] || 0), 0);
+        const splitsList = (Array.isArray(snapshot?.sessionSplits) && snapshot.sessionSplits.length)
+            ? snapshot.sessionSplits : getLocalWorkoutSplits(snapshot?.workoutId);
+        const splitsHtml = splitsList.length ? `
+                <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.35); padding: 0.85rem; border-radius: 0.75rem;">
+                    <h4 style="color: #e2e8f0; margin-bottom: 0.55rem; font-size: 0.95rem; display:flex; align-items:center; gap:0.4rem;"><span>🏁</span> MEDČASI PO KILOMETRIH</h4>
+                    <div style="display:flex;flex-direction:column;gap:0.25rem;">${splitsList.map((sp) => `<div style="display:flex;justify-content:space-between;font-size:0.85rem;color:#cbd5e1;"><span>${sp.km}. km</span><span><strong style="color:#fff;">${formatSplitTime(sp.sec)}</strong> <span style="color:#94a3b8;">${formatPaceMinKm(3600 / Math.max(1, sp.sec))}</span></span></div>`).join('')}</div>
+                </div>` : '';
         let zoneVisualHtml = '';
 
         if (totalZoneSec > 0) {
@@ -15651,6 +15934,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                     </div>
                 </div>
 
+                ${splitsHtml}
                 <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.35); padding: 0.85rem; border-radius: 0.75rem;">
                     <h4 style="color: #e2e8f0; margin-bottom: 0.55rem; font-size: 0.95rem; display:flex; align-items:center; gap:0.4rem;">
                         <span>❤️</span> OBMOČJA SRČNEGA UTRIPA & UČINEK VADBE
@@ -16487,6 +16771,8 @@ Uporabi null, če vrednosti ni.`;
         if (samples5s.length > 0) {
             saveLocalWorkoutSamples(recordId, samples5s);
         }
+        const sessionSplitsToSave = Array.isArray(snapshot.sessionSplits) ? snapshot.sessionSplits : [];
+        if (sessionSplitsToSave.length) saveLocalWorkoutSplits(recordId, sessionSplitsToSave);
 
         const record = {
             id: recordId,
@@ -16507,7 +16793,8 @@ Uporabi null, če vrednosti ni.`;
             zone_times: snapshot.sessionZoneTimes || zoneTimes,
             gpx_name: gpxMeta,
             source: source,
-            notes: notes
+            notes: notes,
+            splits: sessionSplitsToSave
         };
 
         const history = getLocalHistoryAll();
