@@ -5385,7 +5385,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=76')
+            navigator.serviceWorker.register('./sw.js?v=77')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5442,7 +5442,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v76';
+    const APP_BUILD = 'v77';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -5875,6 +5875,7 @@ textarea:focus {
             const lastUid = localStorage.getItem('ble_last_auth_uid');
             if (lastUid && lastUid !== authUser.id) {
                 clearUserScopedLocalStorage();
+                clearRunSettingsStorage(); // druga prijava → nastavitve drugega računa; ob odjavi ostanejo
                 clearLocalGeminiApiKeyOnly();
                 userProfiles = {};
                 currentUser = '';
@@ -6724,6 +6725,9 @@ textarea:focus {
                 const row = profileRows.find(p => p.name === name) || null;
                 const meta = await fetchProfileMetaFromSupabase(name);
                 const remote = profileMetaFromCloudRow(row, meta);
+                try {
+                    if (applyRemoteRunSettings(name, meta) === 'local-newer') scheduleRunSettingsCloudPush(name);
+                } catch (_) {}
 
                 if (!userProfiles[name]) {
                     userProfiles[name] = mergeProfileRecord({
@@ -6815,6 +6819,7 @@ textarea:focus {
             bmrFactor: prof.bmrFactor,
             maxInclineLimit: prof.maxInclineLimit ?? 18.0,
             geminiPrivacy: prof.geminiPrivacy || null,
+            runSettings: sanitizeRunSettings(readJsonStorage(getRunSettingsKey(prof.name), null)),
             updated_at: prof.updated_at || new Date().toISOString()
         };
         prof.updated_at = payload.updated_at;
@@ -6896,6 +6901,17 @@ textarea:focus {
             loadSavedYouTubeVideos(),
             loadSavedYouTubeAudio()
         ]);
+
+        // Nastavitve teka tega profila (program, video, HUD, glasba)
+        try {
+            initRunSettingsAutosave();
+            await refreshWizardProgramOptions();
+            populateWizardVideosDropdownFast();
+            populateWizardAudioDropdownFast();
+            applyRunSettingsToUi({ toast: true });
+        } catch (e) {
+            console.warn('Obnova nastavitev teka:', e);
+        }
     }
 
     // 1. Dinamični izračun priporočenega tlaka glede na težo in profil (SAMO PO 10 kPa)
@@ -7682,6 +7698,7 @@ textarea:focus {
         prof.updated_at = new Date().toISOString();
 
         userProfiles[newName] = prof;
+        try { migrateRunSettingsKey(oldName, newName); } catch (_) {}
         currentUser = newName;
         updateWeightAndGravity(weight);
 
@@ -7776,47 +7793,208 @@ textarea:focus {
         return `ble_last_run_preset_v1_${user || 'default'}`;
     }
 
-    function saveLastRunPreset() {
+    // ===== NASTAVITVE TEKA PO PROFILIH (v77) =====
+    // Shranjeno lokalno pod ble_run_settings_v1_<profil> in sinhronizirano prek PROFILE_META (routes) v Supabase.
+    let runSettingsRestoring = false;
+    let runSettingsPending = {};
+    let runSettingsAutosaveBound = false;
+    let runSettingsCloudTimer = null;
+    const runSettingsToastShown = new Set();
+
+    function getRunSettingsKey(user = currentUser) {
+        return `ble_run_settings_v1_${user || 'default'}`;
+    }
+
+    function sanitizeRunSettings(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const str = (v, max = 600) => (typeof v === 'string' ? v.slice(0, max) : '');
+        return {
+            v: 1,
+            mode: raw.mode === 'program' ? 'program' : 'manual',
+            progChoice: str(raw.progChoice, 200),
+            useVideo: !!raw.useVideo,
+            videoUrl: str(raw.videoUrl) || 'none',
+            useHud: raw.useHud !== false,
+            audioUrl: str(raw.audioUrl) || 'none',
+            at: Number(raw.at) || 0
+        };
+    }
+
+    function readRunSettings(user = currentUser) {
+        const s = sanitizeRunSettings(readJsonStorage(getRunSettingsKey(user), null));
+        if (s) return s;
+        // migracija iz starega "zadnji tek" preseta (v75 in starejše)
+        return sanitizeRunSettings(readJsonStorage(getLastRunPresetKey(user), null));
+    }
+
+    function collectRunSettingsFromUi() {
+        const g = (id) => document.getElementById(id);
+        if (!g('wizProgramSelect')) return null;
+        const checked = document.querySelector('input[name="wizProgramType"]:checked');
+        return {
+            v: 1,
+            mode: checked?.value === 'program' ? 'program' : 'manual',
+            progChoice: g('wizProgramSelect')?.value || '',
+            useVideo: !!g('wizUseVideo')?.checked,
+            videoUrl: runSettingsPending.videoUrl ?? (g('wizVideoSelect')?.value || 'none'),
+            useHud: g('wizUseFullscreenHud')?.checked !== false,
+            audioUrl: runSettingsPending.audioUrl ?? (g('wizAudioSelect')?.value || 'none')
+        };
+    }
+
+    function saveRunSettings() {
+        if (runSettingsRestoring) return null;
+        const cur = collectRunSettingsFromUi();
+        if (!cur) return null;
+        cur.at = Date.now();
+        try { localStorage.setItem(getRunSettingsKey(), JSON.stringify(cur)); } catch (_) {}
+        scheduleRunSettingsCloudPush(currentUser);
+        return cur;
+    }
+
+    function scheduleRunSettingsCloudPush(user = currentUser) {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient || !userProfiles[user]) return;
+        if (runSettingsCloudTimer) clearTimeout(runSettingsCloudTimer);
+        runSettingsCloudTimer = setTimeout(() => {
+            runSettingsCloudTimer = null;
+            const prof = userProfiles[user];
+            if (prof) Promise.resolve(saveProfileMetaToSupabase(prof)).catch(() => {});
+        }, 2000);
+    }
+
+    /** Vrne 'remote' (prepisano iz oblaka), 'local-newer' (lokalno novejše), 'same' ali 'none'. */
+    function applyRemoteRunSettings(name, meta) {
+        const remote = sanitizeRunSettings(meta?.runSettings);
+        if (!remote) return 'none';
+        const local = sanitizeRunSettings(readJsonStorage(getRunSettingsKey(name), null));
+        if (local && local.at > remote.at) return 'local-newer';
+        if (local && local.at === remote.at) return 'same';
+        try { localStorage.setItem(getRunSettingsKey(name), JSON.stringify(remote)); } catch (_) {}
+        return 'remote';
+    }
+
+    function migrateRunSettingsKey(oldName, newName) {
+        if (!oldName || !newName || oldName === newName) return;
+        const raw = localStorage.getItem(getRunSettingsKey(oldName));
+        if (raw && !localStorage.getItem(getRunSettingsKey(newName))) localStorage.setItem(getRunSettingsKey(newName), raw);
+        localStorage.removeItem(getRunSettingsKey(oldName));
+    }
+
+    function clearRunSettingsStorage() {
+        const rm = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('ble_run_settings_v1_') || k.startsWith('ble_last_run_preset_v1_'))) rm.push(k);
+        }
+        rm.forEach((k) => localStorage.removeItem(k));
+    }
+
+    function runSettingsToast(key, message) {
+        if (runSettingsToastShown.has(key)) return;
+        runSettingsToastShown.add(key);
+        try { showAppToast(message, 'warn', 4800); } catch (_) {}
+    }
+
+    /**
+     * Vrne shranjene nastavitve aktivnega profila v kontrole čarovnika (brez shranjevanja).
+     * final=true: manjkajoč video/avdio se zamenja z "brez" (seznami so že naloženi).
+     */
+    function applyRunSettingsToUi({ final = false, toast = false, settings } = {}) {
+        const g = (id) => document.getElementById(id);
+        const sel = g('wizProgramSelect');
+        const result = { applied: false, programFallback: false };
+        if (!sel) return result;
+        const s = settings !== undefined ? settings : readRunSettings();
+        const hasOpt = (el, v) => !!el && [...el.options].some((o) => o.value === v);
+        runSettingsRestoring = true;
+        runSettingsPending = {};
         try {
-            const preset = {
-                mode: document.querySelector('input[name="wizProgramType"]:checked')?.value || 'manual',
-                progChoice: document.getElementById('wizProgramSelect')?.value || '12-3-30',
-                useVideo: !!document.getElementById('wizUseVideo')?.checked,
-                videoUrl: document.getElementById('wizVideoSelect')?.value || 'none',
-                useHud: document.getElementById('wizUseFullscreenHud')?.checked !== false,
-                audioUrl: document.getElementById('wizAudioSelect')?.value || 'none'
-            };
-            localStorage.setItem(getLastRunPresetKey(), JSON.stringify(preset));
-        } catch (_) {}
+            const mode = s && s.mode === 'program' ? 'program' : 'manual';
+            const radio = document.querySelector(`input[name="wizProgramType"][value="${mode}"]`);
+            if (radio) radio.checked = true;
+            toggleWizardProgramSelect(mode === 'program');
+
+            const defaultProg = () => (programSteps.length && hasOpt(sel, 'current')) ? 'current' : (sel.options[0]?.value || '');
+            if (!s || !s.progChoice) {
+                sel.value = defaultProg();
+            } else if (hasOpt(sel, s.progChoice)) {
+                sel.value = s.progChoice;
+            } else {
+                const fb = defaultProg();
+                sel.value = fb;
+                result.programFallback = true;
+                if (toast) {
+                    const label = s.progChoice.startsWith('saved:') ? s.progChoice.slice(6) : s.progChoice;
+                    const fbLabel = sel.options[sel.selectedIndex]?.text || fb;
+                    runSettingsToast(`prog|${currentUser}|${s.progChoice}`, `⚠️ Shranjeni program »${label}« ni več na voljo. Izbran je: ${fbLabel}`);
+                }
+            }
+
+            const useVideo = !!(s && s.useVideo);
+            const vChk = g('wizUseVideo');
+            if (vChk) vChk.checked = useVideo;
+            toggleWizardVideoSelect(useVideo);
+            const vSel = g('wizVideoSelect');
+            const wantV = (s && s.videoUrl) || 'none';
+            if (vSel) {
+                if (hasOpt(vSel, wantV)) vSel.value = wantV;
+                else {
+                    vSel.value = 'none';
+                    if (!final) runSettingsPending.videoUrl = wantV;
+                    else if (toast && useVideo) runSettingsToast(`vid|${currentUser}|${wantV}`, '⚠️ Shranjene video proge ni več na voljo. Izberi novo.');
+                }
+            }
+
+            const hud = g('wizUseFullscreenHud');
+            if (hud) hud.checked = !s || s.useHud !== false;
+
+            const aSel = g('wizAudioSelect');
+            const wantA = (s && s.audioUrl) || 'none';
+            if (aSel) {
+                if (hasOpt(aSel, wantA)) aSel.value = wantA;
+                else {
+                    aSel.value = 'none';
+                    if (!final) runSettingsPending.audioUrl = wantA;
+                    else if (toast) runSettingsToast(`aud|${currentUser}|${wantA}`, '⚠️ Shranjene glasbe ni več na voljo. Izberi novo.');
+                }
+            }
+            result.applied = !!s;
+        } finally {
+            runSettingsRestoring = false;
+        }
+        return result;
+    }
+
+    function initRunSettingsAutosave() {
+        if (runSettingsAutosaveBound) return;
+        const modal = document.getElementById('startWorkoutWizardModal');
+        if (!modal || !modal.addEventListener) return;
+        runSettingsAutosaveBound = true;
+        modal.addEventListener('change', (e) => {
+            const id = e?.target?.id;
+            if (id === 'wizVideoSelect') delete runSettingsPending.videoUrl;
+            if (id === 'wizAudioSelect') delete runSettingsPending.audioUrl;
+            saveRunSettings();
+        });
+    }
+
+    function saveLastRunPreset() {
+        saveRunSettings();
     }
 
     async function quickStartWorkout() {
         ensureChartsInitialized();
-        const preset = readJsonStorage(getLastRunPresetKey(), null);
+        initRunSettingsAutosave();
         try { await refreshWizardProgramOptions(); } catch (_) {}
-        if (preset) {
-            const radio = document.querySelector(`input[name="wizProgramType"][value="${preset.mode || 'manual'}"]`);
-            if (radio) {
-                radio.checked = true;
-                toggleWizardProgramSelect(preset.mode === 'program');
-            }
-            const progSel = document.getElementById('wizProgramSelect');
-            if (progSel && preset.progChoice) progSel.value = preset.progChoice;
-            if (preset.mode === 'program' && progSel && progSel.value !== preset.progChoice) {
-                showAppToast('⚠️ Zadnji program ni več na voljo. Odpri ZAČNI TEK in ga izberi znova.', 'warn', 4500);
+        populateWizardVideosDropdownFast();
+        populateWizardAudioDropdownFast();
+        const saved = readRunSettings();
+        if (saved) {
+            const res = applyRunSettingsToUi({ final: true, toast: true, settings: saved });
+            if (saved.mode === 'program' && res.programFallback) {
+                showAppToast('⚠️ Zadnji program ni več na voljo. Odpri ZAČNI TEK in izberi nov program.', 'warn', 4500);
                 return;
             }
-            const useVid = document.getElementById('wizUseVideo');
-            if (useVid) {
-                useVid.checked = !!preset.useVideo;
-                toggleWizardVideoSelect(!!preset.useVideo);
-            }
-            const vidSel = document.getElementById('wizVideoSelect');
-            if (vidSel && preset.videoUrl) vidSel.value = preset.videoUrl;
-            const hudChk = document.getElementById('wizUseFullscreenHud');
-            if (hudChk) hudChk.checked = preset.useHud !== false;
-            const audSel = document.getElementById('wizAudioSelect');
-            if (audSel && preset.audioUrl) audSel.value = preset.audioUrl;
         } else {
             const radio = document.querySelector('input[name="wizProgramType"][value="manual"]');
             if (radio) {
@@ -7852,7 +8030,9 @@ textarea:focus {
         showAppToast(`⛰️ Naklon: ${next.toFixed(1)} %`, 'info', 1800);
     }
 
-    async function openStartWorkoutWizard() {
+    async function openStartWorkoutWizard(opts = {}) {
+        const keepSelection = !!opts.keepSelection;
+        initRunSettingsAutosave();
         // 1. Nemudoma posodobi podatke in takoj prikaži modal, brez čakanja na omrežne klice
         realWeightKg = Number(userProfiles[currentUser]?.weightKg) || realWeightKg;
         updateWizardKpaUi();
@@ -7865,6 +8045,7 @@ textarea:focus {
         // 3. Takoj napolni iz lokalnega predpomnilnika
         populateWizardVideosDropdownFast();
         populateWizardAudioDropdownFast();
+        if (!keepSelection) applyRunSettingsToUi({ toast: true });
 
         const useVideo = document.getElementById('wizUseVideo');
         const videoSelect = document.getElementById('wizVideoSelect');
@@ -7880,6 +8061,7 @@ textarea:focus {
                     populateWizardAudioDropdown()
                 ]);
             } catch (_) {}
+            if (!keepSelection) applyRunSettingsToUi({ final: true, toast: true });
         })();
     }
 
@@ -14223,6 +14405,13 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         return true;
     }
 
+    function currentProgramOptionLabel() {
+        if (!programSteps.length) return '📋 Trenutni program (iz graditelja)';
+        const name = (currentProgramName || document.getElementById('progNameInput')?.value || '').trim() || 'brez imena';
+        const min = Math.round(programSteps.reduce((a, st) => a + (Number(st.duration) || 0), 0) / 60);
+        return `📋 Trenutni program: ${escapeHtmlLite(name)} (${programSteps.length} korakov, ${min} min)`;
+    }
+
     async function refreshWizardProgramOptions() {
         const select = document.getElementById('wizProgramSelect');
         if (!select) return;
@@ -14233,7 +14422,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             <option value="hiit">⚡ HIIT Intervali (10x šprint/hoja 30 min)</option>
             <option value="tibialis">🦵 Strma hoja (35 min)</option>
             <option value="fatburn">🔥 Fat Burn Low Impact (20 min)</option>
-            <option value="current">📋 Trenutni program (iz graditelja)</option>
+            <option value="current">${currentProgramOptionLabel()}</option>
             <option value="ai">✨ AI Progressive Incline (generiraj nov)</option>
         `;
         getLocalSavedPrograms().forEach(p => {
@@ -14408,7 +14597,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             await executeStartWorkoutWizard();
         } else {
             // Nemudoma odpri čarovnik za začetek vadbe brez čakanja ali zamikov
-            await openStartWorkoutWizard();
+            await openStartWorkoutWizard({ keepSelection: true });
             // Po odprtju zagotovi, da je označen radio "program" in "current"
             const r = document.querySelector('input[name="wizProgramType"][value="program"]');
             if (r) {
