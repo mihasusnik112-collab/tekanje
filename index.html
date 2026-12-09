@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1403,8 +1403,8 @@
             <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.88rem; line-height: 1.5; color: #cbd5e1;">
                 <p>
                     Za optimalno zaščito golenic in meč priporočamo nastavitev tlaka blaženja glede na tvojo težo. Za profil
-                    <strong id="liveKpaUser" style="color: var(--accent-pink);">Miha</strong>
-                    (teža <span id="liveKpaWeight" style="font-weight: 700;">89.9</span> kg) je priporočen tlak:
+                    <strong id="liveKpaUser" style="color: var(--accent-pink);">Uporabnik</strong>
+                    (teža <span id="liveKpaWeight" style="font-weight: 700;">70</span> kg) je priporočen tlak:
                     <strong style="color: var(--accent-green); font-size: 1rem;" id="liveKpaRecVal">30 kPa</strong>.
                 </p>
 
@@ -1430,14 +1430,11 @@
                 </div>
 
                 <details style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); padding: 0.75rem; border-radius: 0.75rem; transition: all 0.3s ease;">
-                    <summary style="cursor: pointer; font-weight: 700; color: var(--accent-purple); outline: none; user-select: none;">⚖️ Kako deluje inteligentna funkcija zaznavanja teže?</summary>
-                    <ol style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; color: var(--text-muted);">
-                        <li>Pred začetkom stopi s tekaške steze (bodi povsem izven nje na tleh; ne stoj na pasu ali tirnicah).</li>
-                        <li>Izvleci rdeči varnostni ključ in ga takoj vtakni nazaj v konzolo (ni določenega časa, ko mora biti zunaj – dovolj je že hiter reset).</li>
-                        <li>Počakaj <strong>5–8 sekund</strong> v mirovanju izven steze (da se umeri ničelna točka senzorjev).</li>
-                        <li><strong>Šele po tem času</strong> stopi na stranske plastične tirnice (steza bo prek senzorjev v stojalu zaznala in izmerila tvojo realno težo).</li>
-                        <li>Po zagonu bo steza sama določila in nastavila idealen kPa tlak blaženja v korakih po 10 kPa, prilagojen tvoji teži.</li>
-                    </ol>
+                    <summary style="cursor: pointer; font-weight: 700; color: var(--accent-purple); outline: none; user-select: none;">⚖️ Kako nastavim priporočeni tlak?</summary>
+                    <p style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
+                        Številka zgoraj je samo priporočilo iz teže v profilu. Aplikacija tlaka na stezi ne nastavi.
+                        Na konzoli pritisni <strong style="color: var(--text-main);">Shock Absorption − / +</strong> in izberi najbližjo vrednost v korakih po 10 kPa.
+                    </p>
                 </details>
             </div>
         </div>
@@ -1469,7 +1466,7 @@
                 <div id="liveMusicVisibilityRow" style="display: none; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.82rem;">
                     <span style="color: var(--text-muted); font-weight: 600;">Shrani kot:</span>
                     <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
-                        <input type="radio" name="liveMusicVisibility" value="private" checked> 🔒 Samo zase (Miha)
+                        <input type="radio" name="liveMusicVisibility" value="private" checked> 🔒 Samo zase
                     </label>
                     <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
                         <input type="radio" name="liveMusicVisibility" value="shared"> 🌍 Vsem profilom
@@ -1593,7 +1590,7 @@
     <!-- CELOZASLONSKI HUD DISPLAY (metrike + HR krivulja + graf + dinamično ozadje) -->
     <div id="fullscreenHudOverlay" class="fullscreen-hud" aria-hidden="true">
         <div class="fullscreen-hud-top">
-            <div class="fullscreen-hud-title">📊 HUD DISPLAY — <span id="fsHudUserLabel">Miha</span></div>
+            <div class="fullscreen-hud-title">📊 HUD DISPLAY — <span id="fsHudUserLabel">Uporabnik</span></div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
                 <div class="workout-view-switcher-inline" id="fsHudViewSwitch">
                     <button class="btn btn-purple active-view" style="padding:0.5rem 0.85rem;" onclick="setWorkoutView('hud')" id="fsBtnViewHud" title="Celozaslonski HUD">📊 HUD</button>
@@ -1756,13 +1753,13 @@
                 <!-- UREJANJE TRENUTNEGA PROFILA -->
                 <div style="background: rgba(11, 15, 25, 0.6); padding: 1.2rem; border-radius: 1rem; border: 1px solid var(--card-border);">
                     <h4 style="color: var(--accent-green); margin-bottom: 1rem;" id="profileFormTitle">
-                        ⚙️ Nastavitve za profil: <span id="profActiveName">Miha</span>
+                        ⚙️ Nastavitve za profil: <span id="profActiveName">Uporabnik</span>
                     </h4>
 
                     <div style="display: flex; flex-direction: column; gap: 0.85rem;">
                         <div>
                             <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Ime uporabnika:</label>
-                            <input type="text" id="profInputName" placeholder="Npr. Miha, Veronika..." style="width: 100%;">
+                            <input type="text" id="profInputName" placeholder="Npr. Ana, Jan..." style="width: 100%;">
                         </div>
 
                         <div style="display: flex; gap: 0.5rem;">
@@ -1841,7 +1838,7 @@
         <div class="card" style="border-color: var(--accent-purple); background: radial-gradient(circle at top left, rgba(139, 92, 246, 0.14), var(--card-bg) 75%); margin-top: 1rem;">
             <div class="card-header" style="margin-bottom: 0.6rem;">
                 <div class="card-title" style="color: var(--accent-pink); display: flex; align-items: center; gap: 0.5rem;">
-                    🩺 Celostni Zdravstveni &amp; Življenjski Vprašalnik (<span id="profHealthUserLabel">Miha</span>)
+                    🩺 Celostni Zdravstveni &amp; Življenjski Vprašalnik (<span id="profHealthUserLabel">Uporabnik</span>)
                 </div>
                 <span class="badge" style="border-color: var(--accent-purple); color: var(--accent-pink); font-weight: 700;">
                     🧠 AI Coach Integracija
@@ -2112,13 +2109,13 @@
                 <div class="card-title" style="color: var(--accent-green); display: flex; align-items: center; gap: 0.5rem;">
                     🔑 Gemini AI API Nastavitve &amp; Ključ
                 </div>
-                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v47)</span>
+                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v65)</span>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.45;">
-                Tukaj lahko preverite povezavo ali vnesete svoj lastni Gemini API ključ (AI Studio). Ključ je trajno shranjen lokalno v brskalniku in se ne izbriše ob posodobitvah.
+                Povezavo preveriš s svojim ključem iz Google AI Studio. Ključ se shrani samo v tem brskalniku. Aplikacija vgrajenega ključa nima.
             </p>
             <div id="geminiApiKeyStatus" style="font-size: 0.85rem; margin-bottom: 0.35rem;">
-                Ključ je nastavljen v ozadju.
+                Vnesi svoj Gemini API ključ in klikni Shrani. Vgrajenega ključa ni.
             </div>
             <div id="geminiRequestStatsLabel" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem;">
                 API klici: 0× generate · 0× models
@@ -2134,7 +2131,7 @@
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                     <input type="password" id="geminiApiKeyInput" placeholder="Vnesi svoj API ključ (AIza… ali AQ.…)" style="flex: 1; min-width: 220px;" autocomplete="off">
                     <button class="btn btn-primary" onclick="saveGeminiApiKey()">💾 Shrani ključ</button>
-                    <button class="btn btn-secondary" onclick="clearGeminiApiKeyOverride()">↺ Ponastavi na privzeti</button>
+                    <button class="btn btn-secondary" onclick="clearGeminiApiKeyOverride()">🗑 Izbriši ključ</button>
                 </div>
                 <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.45rem;line-height:1.4;">
                     💡 Ključ se shrani trajno v lokalni pomnilnik naprave za vse profile.
@@ -2149,7 +2146,7 @@
             <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
                 <div>
                     <div class="card-title" style="color: var(--accent-green); display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem;">
-                        🥗 Celostna Zdravstvena Oskrba, Prehrana &amp; Regeneracija (<span id="holisticUserTitle">Miha</span>)
+                        🥗 Celostna Zdravstvena Oskrba, Prehrana &amp; Regeneracija (<span id="holisticUserTitle">Uporabnik</span>)
                     </div>
                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
                         Zdravstveni vprašalnik · Personalizirana prehrana · Prehranski dodatki · Zdravila · Spanje &amp; Stres
@@ -2207,7 +2204,7 @@
                     </div>
                     <div class="hol-card">
                         <div class="hol-card-title">🛡️ Stanje Sklepov &amp; Golenice</div>
-                        <div style="font-size:0.85rem;font-weight:700;color:#fca5a5;" id="holMetricInjuryTitle">Tibialis &amp; Sklepi</div>
+                        <div style="font-size:0.85rem;font-weight:700;color:#fca5a5;" id="holMetricInjuryTitle">Sklepi in varnost</div>
                         <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem;line-height:1.35;" id="holMetricInjuryDesc">--</div>
                     </div>
                 </div>
@@ -2251,7 +2248,7 @@
                 <div class="hol-card" style="border-color: var(--accent-green); background: rgba(16, 185, 129, 0.06);">
                     <div class="card-header" style="margin-bottom:0.6rem;">
                         <div class="hol-card-title" style="color: var(--accent-green); font-size: 0.95rem;">
-                            🎯 Ciljni Dnevni Vnos Makrohranil za <span id="holNutrUserLabel">Miha</span>
+                            🎯 Ciljni Dnevni Vnos Makrohranil za <span id="holNutrUserLabel">Uporabnik</span>
                         </div>
                         <span class="badge" style="border-color:var(--accent-green);color:var(--accent-green);" id="holNutrDietBadge">Uravnotežena</span>
                     </div>
@@ -2515,7 +2512,7 @@
                     <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
                         <div>
                             <div class="hol-card-title" style="color: var(--accent-cyan); font-size: 1rem;">
-                                📝 Vnos Dnevnika Spanja (<span id="sleepFormUserLabel">Miha</span>)
+                                📝 Vnos Dnevnika Spanja (<span id="sleepFormUserLabel">Uporabnik</span>)
                             </div>
                             <div style="font-size: 0.75rem; color: var(--text-muted);">
                                 Vnesite podatke ročno ali naložite sliko zaslona iz aplikacije ure (Huawei Health, Garmin, Apple, itd.)
@@ -2778,7 +2775,7 @@
                         </button>
                     </div>
                     <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.85rem; line-height: 1.45;">
-                        Gemini AI v tem načrtu združi vse podatke: zdravstveno stanje, poškodbo golenice (tibialis), zdravila, krvni tlak, hidracijo, prehrano, prehranske dodatke v različnih oblikah, spanje, stres in zgodovino treningov ter pripravi optimalno strategijo.
+                        Gemini AI v tem načrtu združi vpisane podatke profila: zdravstveno stanje, zdravila, krvni tlak, hidracijo, prehrano, dodatke, spanje, stres in zgodovino treningov.
                     </p>
                     <div id="holisticGeminiPlanOutput" style="font-size: 0.9rem; line-height: 1.6; color: var(--text-main); background: rgba(11,15,25,0.7); padding: 1.1rem; border-radius: 0.85rem; border: 1px solid var(--card-border); min-height: 160px;">
                         Kliknite zgornji gumb '🚀 Osveži Celostni Načrt'. Gemini bo sintetiziral vaš celostni vprašalnik in pripravil strokovna priporočila za celostno oskrbo!
@@ -2801,7 +2798,7 @@
             </div>
 
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5;">
-                Gemini AI neprekinjeno spremlja vaš srčni utrip iz pametne ure, hitrost in naklon tekalne steze ter fiziološki profil (<strong id="geminiActiveUserText">Miha - 89.9 kg</strong>). Naložite lahko tudi slike zaslona aplikacije Huawei Health ali pametne tehtnice za popolno celostno obravnavo!
+                Gemini AI neprekinjeno spremlja vaš srčni utrip iz pametne ure, hitrost in naklon tekalne steze ter fiziološki profil (<strong id="geminiActiveUserText">Uporabnik - 70 kg</strong>). Naložite lahko tudi slike zaslona aplikacije Huawei Health ali pametne tehtnice za popolno celostno obravnavo!
             </p>
 
             <!-- UVOZ SLIK PAMETNE TEHTNICE / URE ZA CELOSTNO OBRAVNAVO -->
@@ -3081,7 +3078,7 @@
                         ⚡ <strong>HIIT Šprinti</strong> (10x šprint/hoja 30 min)
                     </button>
                     <button class="btn btn-purple" style="font-size: 0.82rem; padding: 0.5rem 0.85rem;" onclick="loadTibialisReliefProgram()">
-                        🦵 <strong>Tibialis Relief (35 min)</strong> (Miha)
+                        🦵 <strong>Strma hoja (35 min)</strong>
                     </button>
                     <button class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.5rem 0.85rem;" onclick="loadFatBurnProgram()">
                         🔥 <strong>Fat Burn Low Impact (20 min)</strong>
@@ -3192,7 +3189,7 @@
     <div id="secHistory" class="section-view">
         <div class="card">
             <div class="card-header">
-                <div class="card-title">📜 Zgodovina Treningov za <span id="historyUserName">Miha</span></div>
+                <div class="card-title">📜 Zgodovina Treningov za <span id="historyUserName">Uporabnik</span></div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <button class="btn btn-primary" onclick="syncWorkoutsBidirectional(true)">🔄 Sinhroniziraj</button>
                     <button class="btn btn-purple" onclick="exportWorkoutGPX()">📲 Izvozi GPX (Health Connect)</button>
@@ -3327,7 +3324,7 @@
         <!-- Dinamični priporočeni tlak glede na težo aktivnega profila -->
         <div style="background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.55); padding: 0.9rem 1.1rem; border-radius: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <div style="font-size: 0.92rem; color: #f8fafc; font-weight: 600; line-height: 1.35;">
-                💨 Priporočen tlak zračnih blazin za <strong id="wizKpaUser" style="color: #38bdf8; font-weight: 800;">Miha</strong>
+                💨 Priporočen tlak zračnih blazin za <strong id="wizKpaUser" style="color: #38bdf8; font-weight: 800;">Uporabnik</strong>
                 <div style="font-size: 0.76rem; color: #cbd5e1; margin-top: 0.2rem; font-weight: 500;">Izračunano iz trenutne teže profila (realWeightKg)</div>
             </div>
             <div id="wizKpaVal" style="font-size: 1.45rem; font-weight: 900; color: #34d399; text-shadow: 0 0 12px rgba(52, 211, 153, 0.4); white-space: nowrap;">35 kPa</div>
@@ -3356,7 +3353,7 @@
                     <option value="12-3-30">🏔️ Metoda 12-3-30 (Naklon 12%, 30 min)</option>
                     <option value="zone2">💓 Cona 2 Kardio (Fat Burn Enakomerno 40 min)</option>
                     <option value="hiit">⚡ HIIT Intervali (10x šprint/hoja 30 min)</option>
-                    <option value="tibialis">🦵 Tibialis Relief (35 min) - Strma Hoja (Miha)</option>
+                    <option value="tibialis">🦵 Strma hoja (35 min)</option>
                     <option value="fatburn">🔥 Fat Burn Low Impact (20 min)</option>
                     <option value="current">📋 Trenutni program (iz graditelja)</option>
                     <option value="ai">✨ AI Progressive Incline (generiraj nov)</option>
@@ -3461,7 +3458,7 @@
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=46')
+            navigator.serviceWorker.register('./sw.js?v=65')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -3518,7 +3515,7 @@
     // INICIACIJA SUPABASE ODJEMALCA
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v64';
+    const APP_BUILD = 'v65';
     let supabaseClient = null;
 
     function initSupabase() {
@@ -3540,14 +3537,54 @@
         }
     }
 
-    // PROFILI SA PRILAGOJENIM FIZIOLOŠKIM MERITVAM & DATUMOM ROJSTVA
+    function readJsonStorage(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw == null || String(raw).trim() === '') return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed == null ? fallback : parsed;
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    function encodeJsAttr(value) {
+        return encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, (ch) =>
+            '%' + ch.charCodeAt(0).toString(16).toUpperCase()
+        );
+    }
+
+    function safeImageDataUrl(url) {
+        const s = String(url || '').trim();
+        return s.startsWith('data:image/') ? s : '';
+    }
+
+    // Generičen profil samo, če v brskalniku še ni shranjenih profilov.
+    function blankProfile(name) {
+        return {
+            name,
+            weightKg: 70,
+            heightCm: 170,
+            birthdate: '',
+            age: 30,
+            gender: 'male',
+            maxHr: 190,
+            bmrFactor: 1.0,
+            maxInclineLimit: 18.0,
+            updated_at: new Date(0).toISOString()
+        };
+    }
+
     let defaultUserProfiles = {
-        'Miha': { name: 'Miha', weightKg: 89.9, heightCm: 180, birthdate: '1979-05-14', age: 46, gender: 'male', maxHr: 174, bmrFactor: 1.0, maxInclineLimit: 18.0 },
-        'Veronika': { name: 'Veronika', weightKg: 62.0, heightCm: 168, birthdate: '1995-09-21', age: 31, gender: 'female', maxHr: 189, bmrFactor: 0.92, maxInclineLimit: 18.0 }
+        'Uporabnik': blankProfile('Uporabnik')
     };
 
-    let userProfiles = JSON.parse(localStorage.getItem('ble_user_profiles_v3')) || defaultUserProfiles;
-    let currentUser = localStorage.getItem('ble_active_user') || 'Miha';
+    let userProfiles = readJsonStorage('ble_user_profiles_v3', null);
+    if (!userProfiles || typeof userProfiles !== 'object' || Array.isArray(userProfiles)) {
+        userProfiles = { ...defaultUserProfiles };
+    }
+    let currentUser = localStorage.getItem('ble_active_user') || Object.keys(userProfiles)[0] || 'Uporabnik';
+    if (!userProfiles[currentUser]) currentUser = Object.keys(userProfiles)[0] || 'Uporabnik';
 
     function normalizeBirthdate(val) {
         if (!val) return '';
@@ -3584,29 +3621,6 @@
                 p.updated_at = new Date(0).toISOString();
                 changed = true;
             }
-        }
-
-        // Enkratna posodobitev zastarelih privzetih vrednosti (Miha '92/78 kg → '79/89.9 kg)
-        const miha = userProfiles['Miha'];
-        if (miha) {
-            const legacyBirth = normalizeBirthdate(miha.birthdate) === '1992-05-14';
-            const legacyWeight = Math.abs(Number(miha.weightKg) - 78) < 0.05;
-            const legacyAge = Number(miha.age) === 34;
-            if (legacyBirth || legacyWeight || legacyAge) {
-                const def = defaultUserProfiles['Miha'];
-                miha.weightKg = def.weightKg;
-                miha.heightCm = def.heightCm;
-                miha.birthdate = def.birthdate;
-                miha.age = def.age;
-                miha.maxHr = def.maxHr;
-                miha.updated_at = new Date().toISOString();
-                changed = true;
-            }
-        }
-        const vero = userProfiles['Veronika'];
-        if (vero && Number(vero.maxHr) === 194) {
-            vero.maxHr = defaultUserProfiles['Veronika'].maxHr;
-            changed = true;
         }
 
         if (changed) {
@@ -3694,7 +3708,7 @@
     let isWorkoutActive = false;
     let hasHadSpeedBefore = false;
 
-    let realWeightKg = userProfiles[currentUser]?.weightKg || defaultUserProfiles['Miha'].weightKg;
+    let realWeightKg = userProfiles[currentUser]?.weightKg || 70;
     let currentSpeed = 0.0;
     let currentIncline = 0.0;
     let currentHr = 0;
@@ -3711,6 +3725,7 @@
     let gpxTotalLength = 0.0;
     let currentLoadedGpxXml = '';
     let isGpxFollowingActive = false;
+    let lastGpxCommandedIncline = null;
 
     let programSteps = [];
     let activeProgramInterval = null;
@@ -4034,17 +4049,12 @@
             'Vsaka vadba gradi vzdržljivost. Danes si še korak bližje svojim ciljem.',
             'Moč ni samo hitrost — je tudi doslednost. Ti si že tukaj, in to šteje.',
             'Naj bo današnji tek lahkoten: krajši korak, mehak pristanek, pokončna drža.'
-        ] : (currentUser === 'Miha' ? [
-            'Danes je priložnost za tibialis-friendly vadbo: naklon, miren tempo, manj udarcev.',
-            'Vsak korak na stezi gradi močnejšo golenico in boljšo držo. Greva počasi in pametno.',
-            'Disciplina > motivacija. Ti si že odprl aplikacijo — zdaj samo pritisni ZAČNI TEK.',
-            'Fokus: krajši korak, mehak pristanek, enakomeren dih. Telo se ti zahvali.'
         ] : [
             'Vsak korak šteje — danes gradiš močnejše in bolj vzdržljivo telo.',
             'Najboljša vadba je tista, ki jo začneš. Si že na pravi strani.',
             'Dihaj, drži ritem, uživaj v gibanju. Napredek pride z doslednostjo.',
             'Danes ni treba biti popoln — samo vztrajen.'
-        ]);
+        ];
         const dayIdx = new Date().getDate() % motivations.length;
         if (motEl) motEl.textContent = motivations[dayIdx];
         if (readyEl) {
@@ -4057,17 +4067,11 @@
         const kpaEl = document.getElementById('homeKpaTip');
         if (kpaEl) kpaEl.textContent = `${kpa} kPa`;
 
-        const focuses = currentUser === 'Miha'
-            ? [
-                { t: 'Tibialis relief', h: 'Naklon ~8 %, tempo ~5 km/h' },
-                { t: 'Mehak korak', h: 'Krajši korak, manj udarca' },
-                { t: 'Stabilna drža', h: 'Ramena sproščena, pogled naprej' }
-            ]
-            : [
-                { t: 'Mehak korak', h: 'Krajši korak, mirna postava' },
-                { t: 'Ritem dihanja', h: 'Dihaj v ritmu korakov' },
-                { t: 'Fat burn fokus', h: 'Utrip v coni 60–70 % Max HR' }
-            ];
+        const focuses = [
+            { t: 'Mehak korak', h: 'Krajši korak, mirna postava' },
+            { t: 'Ritem dihanja', h: 'Dihaj v ritmu korakov' },
+            { t: 'Fat burn fokus', h: 'Utrip v coni 60–70 % Max HR' }
+        ];
         const f = focuses[dayIdx % focuses.length];
         const focusEl = document.getElementById('homeFocusTip');
         const focusHint = document.getElementById('homeFocusHint');
@@ -4110,11 +4114,14 @@
         if (!bar) return;
 
         bar.innerHTML = Object.keys(userProfiles).map(uname => {
-            const prof = userProfiles[uname];
+            const prof = userProfiles[uname] || {};
             const icon = prof.gender === 'female' ? '👩' : '👨';
             const isActive = uname === currentUser;
             const isFemActive = isActive && prof.gender === 'female';
-            return `<button class="user-pill ${isActive ? 'active' : ''} ${isFemActive ? 'female-active' : ''}" onclick="setUser('${uname}')">${icon} ${uname} (${prof.weightKg} kg)</button>`;
+            const nameAttr = encodeJsAttr(uname);
+            const kg = Number(prof.weightKg);
+            const kgText = Number.isFinite(kg) ? kg : '–';
+            return `<button class="user-pill ${isActive ? 'active' : ''} ${isFemActive ? 'female-active' : ''}" onclick="setUser(decodeURIComponent('${nameAttr}'))">${icon} ${escapeHtmlLite(uname)} (${kgText} kg)</button>`;
         }).join('');
     }
 
@@ -4132,14 +4139,12 @@
         };
         if (remote.birthdate) {
             const age = calcAgeFromBirthdate(remote.birthdate);
-            if (age != null) {
-                remote.age = age;
-                remote.maxHr = 220 - age;
-            }
+            if (age != null) remote.age = age;
         } else if (meta?.age != null) {
             remote.age = meta.age;
-            remote.maxHr = meta.maxHr ?? (220 - meta.age);
         }
+        const storedMax = Number(meta?.maxHr);
+        if (storedMax > 80 && storedMax < 230) remote.maxHr = Math.round(storedMax);
         return remote;
     }
 
@@ -4166,10 +4171,10 @@
         if (merged.birthdate) {
             merged.birthdate = normalizeBirthdate(merged.birthdate);
             const age = calcAgeFromBirthdate(merged.birthdate);
-            if (age != null) {
-                merged.age = age;
-                merged.maxHr = 220 - age;
-            }
+            if (age != null) merged.age = age;
+        }
+        if (!(Number(merged.maxHr) > 80) && merged.age != null) {
+            merged.maxHr = 220 - Number(merged.age);
         }
 
         merged.updated_at = preferRemote
@@ -4229,7 +4234,9 @@
                     const age = calcAgeFromBirthdate(userProfiles[name].birthdate);
                     if (age != null) {
                         userProfiles[name].age = age;
-                        userProfiles[name].maxHr = 220 - age;
+                        if (!(Number(userProfiles[name].maxHr) > 80)) {
+                            userProfiles[name].maxHr = 220 - age;
+                        }
                     }
                 }
             }
@@ -4374,11 +4381,6 @@
 
     // 1. Dinamični izračun priporočenega tlaka glede na težo in profil (SAMO PO 10 kPa)
     function getRecommendedKpa(weight, user) {
-        if (user === 'Miha') {
-            // Miha potrebuje nižji/mehkejši tlak (30 kPa) za rehabilitacijo tibialne mišice pri svoji teži (89.9 kg) - korak 10 kPa
-            return 30;
-        }
-        // Za Veroniko ali druge profile se izračuna dinamično (teža / 2 + 10) in zaokroži strogo po 10 kPa
         const baseWeight = parseFloat(weight) || 70.0;
         const raw = (baseWeight * 0.5) + 10;
         return Math.max(10, Math.min(100, Math.round(raw / 10) * 10));
@@ -4727,7 +4729,7 @@
         }
 
         // Lokalna playlista profila
-        const local = JSON.parse(localStorage.getItem(getPersonalPlaylistStorageKey(user))) || [];
+        const local = readJsonStorage(getPersonalPlaylistStorageKey(user), []);
         local.forEach(loc => {
             if (!audioTracks.some(a => a.audio_url === loc.audio_url || a.name === loc.name)) {
                 audioTracks.push({ ...loc, user_name: loc.shared ? 'SHARED' : user, shared: !!loc.shared });
@@ -4735,7 +4737,7 @@
         });
 
         // Skupna lokalna shramba
-        const sharedLocal = JSON.parse(localStorage.getItem('my_playlist_shared_v1')) || [];
+        const sharedLocal = readJsonStorage('my_playlist_shared_v1', []);
         sharedLocal.forEach(loc => {
             if (!audioTracks.some(a => a.audio_url === loc.audio_url || a.name === loc.name)) {
                 audioTracks.push({ ...loc, user_name: 'SHARED', shared: true });
@@ -4743,7 +4745,7 @@
         });
 
         // Migracija stare skupne shrambe → samo vnose tega uporabnika
-        const legacy = JSON.parse(localStorage.getItem('my_saved_yt_audio')) || [];
+        const legacy = readJsonStorage('my_saved_yt_audio', []);
         legacy.forEach(loc => {
             if (loc.user_name && loc.user_name !== user) return;
             if (!loc.user_name) return;
@@ -4786,11 +4788,11 @@
 
         const entry = { id: Date.now(), name: name, user_name: shared ? 'SHARED' : currentUser, shared, audio_url: url };
         if (shared) {
-            let sharedLocal = JSON.parse(localStorage.getItem('my_playlist_shared_v1')) || [];
+            let sharedLocal = readJsonStorage('my_playlist_shared_v1', []);
             sharedLocal.unshift(entry);
             localStorage.setItem('my_playlist_shared_v1', JSON.stringify(sharedLocal));
         } else {
-            let localAudio = JSON.parse(localStorage.getItem(getPersonalPlaylistStorageKey())) || [];
+            let localAudio = readJsonStorage(getPersonalPlaylistStorageKey(), []);
             localAudio.unshift(entry);
             localStorage.setItem(getPersonalPlaylistStorageKey(), JSON.stringify(localAudio));
         }
@@ -4821,8 +4823,9 @@
             const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : null;
             const iconHtml = thumbUrl ? `<img src="${thumbUrl}" class="video-thumb-icon" alt="Thumb">` : `<div class="video-thumb-icon">🎵</div>`;
             const isPlayingThis = (currentPlayingAudioUrl === item.audio_url && isYouTubeAudioActive);
-            const safeUrl = String(item.audio_url).replace(/'/g, "\\'");
-            const safeName = String(item.name).replace(/'/g, "\\'");
+            const safeUrl = encodeJsAttr(item.audio_url || '');
+            const safeName = encodeJsAttr(item.name || '');
+            const nameHtml = escapeHtmlLite(item.name || '');
             const scopeBadge = item.shared
                 ? `<span style="font-size:0.65rem;color:var(--accent-cyan);">🌍 vsem</span>`
                 : `<span style="font-size:0.65rem;color:var(--text-muted);">🔒 zasebno</span>`;
@@ -4833,12 +4836,12 @@
                 <div style="display: flex; align-items: center; gap: 0.6rem; overflow: hidden;">
                     ${iconHtml}
                     <div style="display: flex; flex-direction: column; overflow: hidden;">
-                        <span style="font-size: 0.85rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">🎵 ${item.name}</span>
+                        <span style="font-size: 0.85rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">🎵 ${nameHtml}</span>
                         ${scopeBadge}
                     </div>
                 </div>
                 <div style="display: flex; gap: 0.3rem; shrink: 0;">
-                    <button class="btn ${isPlayingThis ? 'btn-danger' : 'btn-purple'}" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playSavedAudio('${safeUrl}', '${safeName}')">${isPlayingThis ? '⏹ Ustavi' : '▶ Predvajaj'}</button>
+                    <button class="btn ${isPlayingThis ? 'btn-danger' : 'btn-purple'}" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playSavedAudio(decodeURIComponent('${safeUrl}'), decodeURIComponent('${safeName}'))">${isPlayingThis ? '⏹ Ustavi' : '▶ Predvajaj'}</button>
                     ${canDelete ? `<button class="btn btn-danger" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" onclick="deleteSavedAudio('${item.id}', ${item.shared ? 'true' : 'false'})">🗑</button>` : ''}
                 </div>
             </div>
@@ -4893,11 +4896,11 @@
                 await supabaseClient.from('routes').delete().eq('id', id);
             }
             if (shared) {
-                let sharedLocal = JSON.parse(localStorage.getItem('my_playlist_shared_v1')) || [];
+                let sharedLocal = readJsonStorage('my_playlist_shared_v1', []);
                 sharedLocal = sharedLocal.filter(a => a.id != id);
                 localStorage.setItem('my_playlist_shared_v1', JSON.stringify(sharedLocal));
             } else {
-                let localAudio = JSON.parse(localStorage.getItem(getPersonalPlaylistStorageKey())) || [];
+                let localAudio = readJsonStorage(getPersonalPlaylistStorageKey(), []);
                 localAudio = localAudio.filter(a => a.id != id);
                 localStorage.setItem(getPersonalPlaylistStorageKey(), JSON.stringify(localAudio));
             }
@@ -4953,7 +4956,7 @@
         document.getElementById('profInputGender').value = prof.gender || 'male';
         document.getElementById('profInputWeight').value = prof.weightKg || 70;
         document.getElementById('profInputHeight').value = prof.heightCm || 175;
-        document.getElementById('profInputBirthdate').value = normalizeBirthdate(prof.birthdate) || '1995-01-01';
+        document.getElementById('profInputBirthdate').value = normalizeBirthdate(prof.birthdate) || '';
         document.getElementById('profInputAge').value = prof.age || 30;
         document.getElementById('profInputMaxIncline').value = prof.maxInclineLimit ?? maxInclineLimit ?? 18;
 
@@ -4966,11 +4969,11 @@
         };
 
         // 1. Zdravje & zdravila
-        setVal('profHealthMedical', h.medical, currentUser === 'Miha' ? 'Povišana telesna teža (cilj izguba maščobe), občutljiva golenica' : '');
+        setVal('profHealthMedical', h.medical, '');
         setVal('profHealthMedications', h.medications, 'Brez rednih zdravil');
         setVal('profHealthHeadaches', h.headaches, 'Nikoli');
         setVal('profHealthBloodPressure', h.bloodPressure, '120/80 mmHg');
-        setVal('profHealthInjuries', h.injuries, currentUser === 'Miha' ? 'Poškodba/rehabilitacija sprednje tibialne mišice (anterior tibialis). Potrebno mehkejše blaženje (30 kPa) in strma hoja v klanec (naklon 7–8 %) namesto teka za razbremenitev meč in pokostnice.' : '');
+        setVal('profHealthInjuries', h.injuries, '');
 
         // 2. Hidracija & prehrana
         setVal('profHealthWater', h.water, '2.0 – 2.5 L/dan (priporočeno)');
@@ -4991,10 +4994,10 @@
         setVal('profHealthSugar', h.sugar, 'Zmerno občasno');
 
         // 5. Cilji & AI opombe
-        setVal('profHealthFitnessLevel', h.fitnessLevel, currentUser === 'Miha' ? 'Rehabilitacija po poškodbi' : 'Srednje pripravljen (1–2 vadbi na teden)');
+        setVal('profHealthFitnessLevel', h.fitnessLevel, 'Srednje pripravljen (1–2 vadbi na teden)');
         setVal('profHealthRecovery', h.recovery, 'Normalna regeneracija (1–2 dni blage utrujenosti)');
-        setVal('profHealthGoals', h.goals, currentUser === 'Miha' ? 'Kurjenje maščob v Coni 2 (104–130 BPM), krepitev golenice in sklepov brez udarcev, hoja v strm klanec (7–8%), izboljšanje aerobne vzdržljivosti.' : 'Splošna kondicija, kurjenje kalorij in dobro počutje.');
-        setVal('profHealthNotes', h.notes, currentUser === 'Miha' ? 'Zaradi tibialis mišice vedno predlagaj hojo v klanec z zmernim tempom in nizkimi udarci ter opozori na pravilen položaj stopala.' : '');
+        setVal('profHealthGoals', h.goals, 'Splošna kondicija, kurjenje kalorij in dobro počutje.');
+        setVal('profHealthNotes', h.notes, '');
 
         calculateProfileMetrics();
     }
@@ -5021,7 +5024,7 @@
 
         const maxHr = Math.round(220 - age);
         const fatBurnMin = Math.round(maxHr * 0.60);
-        const fatBurnMax = Math.round(maxHr * 0.75);
+        const fatBurnMax = Math.round(maxHr * 0.70);
 
         document.getElementById('profBmiVal').textContent = `${bmi} (${bmiCat})`;
         document.getElementById('profMaxHrVal').textContent = `${maxHr} BPM`;
@@ -5269,7 +5272,7 @@
         const select = document.getElementById('wizVideoSelect');
         if (!select) return;
         const currentVal = select.value;
-        const local = cachedVideosList || JSON.parse(localStorage.getItem('my_saved_yt_videos')) || [];
+        const local = cachedVideosList || readJsonStorage('my_saved_yt_videos', []);
         select.innerHTML = '<option value="none">❌ Izberi video progo…</option>';
         local.forEach(item => {
             select.innerHTML += `<option value="${item.video_url}">🎬 ${item.name}</option>`;
@@ -5286,8 +5289,8 @@
         let localTracks = cachedAudioList;
         if (!localTracks) {
             const user = currentUser;
-            const userLocal = JSON.parse(localStorage.getItem(getPersonalPlaylistStorageKey(user))) || [];
-            const sharedLocal = JSON.parse(localStorage.getItem('my_playlist_shared_v1')) || [];
+            const userLocal = readJsonStorage(getPersonalPlaylistStorageKey(user), []);
+            const sharedLocal = readJsonStorage('my_playlist_shared_v1', []);
             localTracks = [...userLocal, ...sharedLocal];
         }
         select.innerHTML = '<option value="none">🔇 Brez avdio glasbe</option>';
@@ -5833,10 +5836,7 @@
     const GEMINI_MODEL_PRIMARY = 'gemini-flash-latest';
     const GEMINI_MODEL_FALLBACKS = [
         'gemini-flash-latest',
-        'gemini-flash-lite-latest',
-        'gemini-3.7-flash',
-        'gemini-3.5-flash',
-        'gemini-3.1-flash-lite'
+        'gemini-flash-lite-latest'
     ];
     const GEMINI_MODELS_BLOCKED = new Set([
         'gemini-2.5-flash',
@@ -5870,12 +5870,7 @@
     function rankGeminiModel(id) {
         const prefs = [
             'gemini-flash-latest',
-            'gemini-flash-lite-latest',
-            'gemini-3.7-flash',
-            'gemini-3.5-flash',
-            'gemini-3.5-flash-lite',
-            'gemini-3.1-flash-lite',
-            'gemini-3-flash-preview'
+            'gemini-flash-lite-latest'
         ];
         const idx = prefs.indexOf(id);
         if (idx >= 0) return idx;
@@ -5919,13 +5914,21 @@
         }
     }
 
-    // Ključ ni v plaintextu — XOR + razpršeni bajti (prepis v localStorage lahko preglasi)
-    function _resolveEmbeddedGeminiKey() {
-        const x = 90;
-        const d = [27,11,116,27,40,98,8,20,108,22,16,99,42,40,21,14,11,34,34,15,24,0,18,43,10,54,47,106,106,47,107,32,10,32,99,44,18,62,31,43,35,50,48,28,119,34,46,57,46,11,105,45,61];
-        return d.map(n => String.fromCharCode(n ^ x)).join('');
+    function migrateGeminiApiKeyStorage() {
+        try {
+            const primary = (localStorage.getItem('ble_gemini_api_key') || '').trim();
+            const legacyA = (localStorage.getItem('gemini_api_key') || '').trim();
+            const legacyB = (localStorage.getItem('ble_gemini_custom_key') || '').trim();
+            const chosen = primary || legacyA || legacyB;
+            if (chosen && chosen !== primary) localStorage.setItem('ble_gemini_api_key', chosen);
+            localStorage.removeItem('gemini_api_key');
+            localStorage.removeItem('ble_gemini_custom_key');
+            return (localStorage.getItem('ble_gemini_api_key') || '').trim();
+        } catch (_) {
+            return '';
+        }
     }
-    let geminiApiKey = localStorage.getItem('ble_gemini_api_key') || _resolveEmbeddedGeminiKey();
+    let geminiApiKey = migrateGeminiApiKeyStorage();
     let geminiChatHistory = [];
     let geminiBusy = false;
     let geminiQuotaBlockedUntil = 0;
@@ -6467,7 +6470,8 @@
 
     function renderWorkoutButtonSnippet(detected) {
         if (!detected || !detected.steps || !detected.steps.length) return '';
-        const jsonEncoded = encodeURIComponent(JSON.stringify(detected.steps));
+        const stepsAttr = encodeJsAttr(JSON.stringify(detected.steps));
+        const nameAttr = encodeJsAttr(detected.name || '');
         const totalMins = Math.round(detected.steps.reduce((a, s) => a + (s.duration || 0), 0) / 60);
         return `
             <div style="margin-top:0.75rem;background:linear-gradient(135deg, rgba(16,185,129,0.15), rgba(6,182,212,0.1));border:1px solid rgba(16,185,129,0.4);padding:0.75rem 0.95rem;border-radius:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
@@ -6475,7 +6479,7 @@
                     <div style="font-size:0.86rem;font-weight:800;color:var(--accent-green);">🏃 Prepoznan vadbeni program (${detected.steps.length} faz · ${totalMins} min)</div>
                     <div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.15rem;">${escapeHtmlLite(detected.name)}</div>
                 </div>
-                <button type="button" class="btn btn-primary" onclick="saveDetectedAiProgram('${jsonEncoded}', '${escapeHtmlLite(detected.name)}')" style="background:linear-gradient(135deg, var(--accent-green), var(--accent-cyan));color:#022c22;font-weight:800;font-size:0.82rem;padding:0.45rem 0.85rem;" title="Uvozi v Intervalne programe in shrani">
+                <button type="button" class="btn btn-primary" onclick="saveDetectedAiProgram('${stepsAttr}', decodeURIComponent('${nameAttr}'))" style="background:linear-gradient(135deg, var(--accent-green), var(--accent-cyan));color:#022c22;font-weight:800;font-size:0.82rem;padding:0.45rem 0.85rem;" title="Uvozi v Intervalne programe in shrani">
                     📥 Izvozi v Intervalne Programe
                 </button>
             </div>
@@ -6572,7 +6576,7 @@
                                     <div style="font-size:0.75rem;font-weight:700;color:var(--accent-purple);margin-bottom:0.4rem;">📸 Prenesene slike (${dayImgs.length}):</div>
                                     ${dayImgs.map(img => `
                                         <div style="margin-bottom:0.5rem;padding:0.6rem;border-radius:0.65rem;background:rgba(255,255,255,0.02);border:1px solid var(--card-border);display:flex;gap:0.6rem;align-items:center;">
-                                            ${img.thumbDataUrl ? `<img src="${img.thumbDataUrl}" alt="" style="width:50px;height:50px;object-fit:cover;border-radius:0.4rem;">` : `<div style="width:50px;height:50px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;border-radius:0.4rem;">📸</div>`}
+                                            ${safeImageDataUrl(img.thumbDataUrl) ? `<img src="${escapeHtmlLite(safeImageDataUrl(img.thumbDataUrl))}" alt="" style="width:50px;height:50px;object-fit:cover;border-radius:0.4rem;">` : `<div style="width:50px;height:50px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;border-radius:0.4rem;">📸</div>`}
                                             <div style="flex:1;min-width:120px;">
                                                 <div style="font-size:0.8rem;font-weight:700;color:var(--accent-cyan);">${escapeHtmlLite(img.fileName || 'Slika')}</div>
                                                 <div style="font-size:0.7rem;color:var(--text-muted);">${new Date(img.transferred_at).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' })}</div>
@@ -6641,7 +6645,7 @@
                 imgsEl.innerHTML = filteredImgs.map(img => `
                     <div style="margin-bottom:0.85rem;padding:0.75rem;border-radius:0.85rem;background:rgba(0,0,0,0.28);border:1px solid var(--card-border);">
                         <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-start;">
-                            ${img.thumbDataUrl ? `<img src="${img.thumbDataUrl}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--card-border);">` : `<div style="width:96px;height:96px;border-radius:0.5rem;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:1.6rem;">📸</div>`}
+                            ${safeImageDataUrl(img.thumbDataUrl) ? `<img src="${escapeHtmlLite(safeImageDataUrl(img.thumbDataUrl))}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--card-border);">` : `<div style="width:96px;height:96px;border-radius:0.5rem;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:1.6rem;">📸</div>`}
                             <div style="flex:1;min-width:180px;">
                                 <div style="font-size:0.85rem;font-weight:700;color:var(--accent-cyan);">${escapeHtmlLite(img.fileName || 'Slika')}</div>
                                 <div style="font-size:0.75rem;color:var(--text-muted);margin:0.2rem 0 0.45rem;">Preneseno: ${formatGeminiDate(img.transferred_at)}</div>
@@ -6658,7 +6662,7 @@
     }
 
     function escapeHtmlLite(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     async function refreshGeminiHealthHistory() {
@@ -6721,12 +6725,7 @@
     }
 
     function reloadGeminiApiKeyFromStorage() {
-        const stored = (localStorage.getItem('ble_gemini_api_key') || localStorage.getItem('gemini_api_key') || localStorage.getItem('ble_gemini_custom_key') || '').trim();
-        if (stored) {
-            geminiApiKey = stored;
-        } else if (!geminiApiKey) {
-            geminiApiKey = _resolveEmbeddedGeminiKey();
-        }
+        geminiApiKey = migrateGeminiApiKeyStorage();
         return geminiApiKey;
     }
 
@@ -6791,8 +6790,7 @@
         if (!requireGeminiApiKey()) return;
         const out = document.getElementById('geminiOutputText');
         const keyType = geminiApiKey.startsWith('AQ.') ? 'Auth (AQ.)' : (geminiApiKey.startsWith('AIza') ? 'Standard (AIza)' : 'neznan');
-        const keyHint = geminiApiKey.slice(0, 8) + '…';
-        if (out) out.innerHTML = `<span style="color:var(--accent-cyan);">🔌 Testiram ključ ${keyHint} (${keyType}, build ${APP_BUILD})…</span>`;
+        if (out) out.innerHTML = `<span style="color:var(--accent-cyan);">🔌 Testiram shranjeni ključ (${keyType}, build ${APP_BUILD})…</span>`;
 
         try {
             // Korak 1: isti test kot v brskalniku — ali ključ sploh deluje?
@@ -6842,11 +6840,11 @@
         geminiQuotaBlockedUntil = 0;
         geminiModelsCache = null;
         localStorage.setItem('ble_gemini_api_key', key);
-        localStorage.setItem('gemini_api_key', key);
-        localStorage.setItem('ble_gemini_custom_key', key);
+        localStorage.removeItem('gemini_api_key');
+        localStorage.removeItem('ble_gemini_custom_key');
         if (input) input.value = '';
         updateGeminiApiKeyStatus();
-        alert(`✅ Ključ ${key.slice(0, 8)}… je trajno in varno shranjen v brskalniku za vedno (tudi ob posodobitvah).`);
+        alert('Ključ je shranjen v tem brskalniku.');
     }
 
     function clearGeminiApiKeyOverride() {
@@ -6854,24 +6852,21 @@
         localStorage.removeItem('gemini_api_key');
         localStorage.removeItem('ble_gemini_custom_key');
         geminiModelsCache = null;
-        geminiApiKey = _resolveEmbeddedGeminiKey();
+        geminiApiKey = '';
         const input = document.getElementById('geminiApiKeyInput');
         if (input) input.value = '';
         updateGeminiApiKeyStatus();
-        alert('Ponovno uporabljen privzeti vgrajeni ključ.');
+        alert('Ključ je izbrisan iz tega brskalnika. Za Gemini vnesi svoj ključ in klikni Shrani.');
     }
 
     function updateGeminiApiKeyStatus() {
         const el = document.getElementById('geminiApiKeyStatus');
         if (!el) return;
-        const stored = (localStorage.getItem('ble_gemini_api_key') || localStorage.getItem('gemini_api_key') || localStorage.getItem('ble_gemini_custom_key') || '').trim();
+        const stored = (localStorage.getItem('ble_gemini_api_key') || '').trim();
         if (stored) {
-            const preview = stored.slice(0, 6) + '…' + stored.slice(-4);
-            el.innerHTML = `<span style="color:var(--accent-green);font-weight:700;">✅ Tvoj osebni ključ je trajno shranjen lokalno (${preview}).</span>`;
-        } else if (geminiApiKey) {
-            el.innerHTML = `<span style="color:var(--accent-cyan);">✅ Gemini ključ je nastavljen v ozadju.</span>`;
+            el.innerHTML = `<span style="color:var(--accent-green);font-weight:700;">✅ Osebni ključ je shranjen v tem brskalniku.</span>`;
         } else {
-            el.innerHTML = `<span style="color:var(--accent-red);">⚠️ Ključ manjka — vstavi ga zgoraj in klikni Shrani.</span>`;
+            el.innerHTML = `<span style="color:var(--accent-red);">⚠️ Manjka Gemini API ključ. Vnesi svoj ključ zgoraj in klikni Shrani. Vgrajenega ključa ni.</span>`;
         }
     }
 
@@ -6881,7 +6876,7 @@
         const out = document.getElementById('geminiOutputText');
         if (out) {
             out.innerHTML = `<strong style="color:var(--accent-red);">⚠️ Manjka Gemini API ključ.</strong><br>
-            Odpri zavihek <em>Profili & Nastavitve</em> ter vstavi in shrani svoj API ključ.`;
+            V zavihku <em>Profili</em> odpri kartico Gemini AI API, vnesi svoj ključ iz Google AI Studio in klikni Shrani. Aplikacija vgrajenega ključa nima.`;
         }
         switchSectionById('secProfiles');
         return false;
@@ -6923,7 +6918,7 @@
         const gender = prof.gender === 'female' ? 'ženska' : 'moški';
         const maxHr = prof.maxHr || (220 - (prof.age || 30));
         const fatBurnMin = Math.round(maxHr * 0.60);
-        const fatBurnMax = Math.round(maxHr * 0.75);
+        const fatBurnMax = Math.round(maxHr * 0.70);
         const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
         const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
         const ss = String(elapsed % 60).padStart(2, '0');
@@ -6933,7 +6928,7 @@
         const medications = hd.medications || 'Brez zdravil';
         const headaches = hd.headaches || 'Nikoli / redko';
         const bloodPressure = hd.bloodPressure || 'Normalen (~120/80 mmHg)';
-        const injuries = hd.injuries || (currentUser === 'Miha' ? 'Poškodba/rehabilitacija sprednje tibialne mišice (anterior tibialis). Potrebno mehkejše blaženje (30 kPa) in strma hoja (naklon ~8 %) namesto teka za razbremenitev meč in pokostnice.' : 'Brez posebnih poškodb');
+        const injuries = hd.injuries || 'Brez posebnih poškodb';
         
         const water = hd.water || '2.0 – 2.5 L/dan';
         const dietType = hd.dietType || 'Uravnotežena vsejeda';
@@ -6952,15 +6947,10 @@
 
         const fitnessLevel = hd.fitnessLevel || 'Srednje pripravljen';
         const recovery = hd.recovery || 'Normalna regeneracija';
-        const goals = hd.goals || (currentUser === 'Miha' ? 'Kurjenje maščobe v Coni 2 (104–130 BPM), krepitev golenice brez udarcev, hoja v strm klanec (7–8%).' : 'Splošna kondicija in zdravje');
+        const goals = hd.goals || 'Splošna kondicija in zdravje';
         const notes = hd.notes || '';
 
-        let note = '';
-        if (currentUser === 'Miha') {
-            note = 'Posebno upoštevaj težave z anteriorno golenico (tibialis): priporočaj hojo z naklonom (okoli 7-8 %) pri zmerni hitrosti (~4.8-5.2 km/h), da zmanjšaš udarce. Varnostna meja naklona steze: ' + maxInclineLimit + ' %.';
-        } else if (currentUser === 'Veronika') {
-            note = 'Upoštevaj ženski fiziološki profil, regeneracijo in varnost pri intenziteti.';
-        }
+        const note = 'Upoštevaj samo podatke, ki so vpisani v profilu. Ne predpostavljaj diagnoz. Varnostna meja naklona steze: ' + maxInclineLimit + ' %.';
 
         const lastCoach = localStorage.getItem(getCoachNotesKey()) || getGeminiHealth().lastRecommendation || '';
         const healthCtx = buildGeminiHealthContextForPrompt();
@@ -6996,7 +6986,7 @@ PODROBNI ZDRAVSTVENI & ŽIVLJENJSKI PROFIL (${currentUser}):
 • GLAVNI CILJI TRENINGA: ${goals}
 ${notes ? `• POSEBNA NAVODILA UPORABNIKA: ${notes}` : ''}
 
-* STROGO PRAVILO ZA GEMINI: Vse zgornje zdravstvene parametre (zdravila, morebitne glavobole, hidracijo, spanje, poškodbo golenice/tibialis, raven stresa in prehrano) dosledno integriraj in upoštevaj pri vsakem predlogu treninga, intervalnem načrtu, prehranskem nasvetu in regeneraciji!
+* STROGO PRAVILO ZA GEMINI: Upoštevaj samo zdravstvene podatke, ki so zgoraj vpisani. Ne predpostavljaj poškodb, diagnoz ali omejitev, ki jih v profilu ni.
 
 TRENUTNO STANJE SEJE:
 - Hitrost: ${getEffectiveSpeedKmh().toFixed(1)} km/h
@@ -7041,10 +7031,9 @@ ${afterWorkout ? 'Pravkar je bil shranjen nov trening — vključi kratek povzet
 
 Odgovori v slovenščini, kratko (max ~220 besed), v strukturi:
 1) Ocena progressa (trend razdalje/časa/naklona/kalorij/HR)
-2) Kaj deluje / kaj popraviti (vključno s primernostjo naklonov za sklepe in golenico/tibialis)
+2) Kaj deluje / kaj popraviti (naklon in intenzivnost glede na vpisane omejitve)
 3) Konkretni predlogi za naslednje 2–3 treninge (km/h, %, minute)
-4) Ena motivacijska opomba
-Za Miho upoštevaj tibialis (naklon ~7–8 %, zmerna hitrost hoje ~4.8–5.2 km/h).`;
+4) Ena motivacijska opomba`;
 
             const { text, model } = await callGeminiGenerate({ userText: prompt, temperature: 0.55 });
             await recordGeminiRecommendation({ type: 'progress', text, model });
@@ -7067,7 +7056,7 @@ Za Miho upoštevaj tibialis (naklon ~7–8 %, zmerna hitrost hoje ~4.8–5.2 km/
 
 OBVEZNO:
 - Odgovarjaj v slovenščini, jasno, konkretno in prijazno.
-- Pokrivaj: fitnes, tek/hoja na tekalni stezi, intervalni treningi, analiza naklonov (incline %), šport, zdravje, regeneracija, prehrana, hidracija, spanec, srčni utrip, kalorije, sestava telesa, poškodbe (npr. shin splints / tibialis), motivacija.
+- Pokrivaj: fitnes, tek/hoja na tekalni stezi, intervalni treningi, analiza naklonov (incline %), šport, zdravje, regeneracija, prehrana, hidracijo, spanec, srčni utrip, kalorije, sestavo telesa, poškodbe samo če so vpisane v profilu, motivacijo.
 - Upoštevaj PODANI kontekst profila, naklonov in meritev — ne ignoriraj teže, HR, naklona (v zgodovini treningov in trenutni seji), omejitev.
 - Dajaj praktične predloge (številke: km/h, %, BPM, minute, kcal, g beljakovin …).
 - Če manjkajo podatki, povej kaj manjka in vseeno podaj najboljši možen nasvet.
@@ -7368,7 +7357,7 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
         // 4. Srčni utrip & cone
         const maxHr = Math.round(prof.maxHr || (220 - age));
         const fatBurnMin = Math.round(maxHr * 0.60);
-        const fatBurnMax = Math.round(maxHr * 0.75);
+        const fatBurnMax = Math.round(maxHr * 0.70);
 
         const bpEl = document.getElementById('holMetricBp');
         if (bpEl) bpEl.textContent = h.bloodPressure || '120/80 mmHg';
@@ -7377,15 +7366,19 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
         const fatBurnHrEl = document.getElementById('holMetricFatBurnHr');
         if (fatBurnHrEl) fatBurnHrEl.textContent = `Zone 2: ${fatBurnMin}–${fatBurnMax} BPM`;
 
-        // 5. Poškodbe & Sklepi / Tibialis
         const injuryTitleEl = document.getElementById('holMetricInjuryTitle');
         const injuryDescEl = document.getElementById('holMetricInjuryDesc');
-        if (currentUser === 'Miha') {
-            if (injuryTitleEl) injuryTitleEl.textContent = 'Tibialis Anterior (Golenica)';
-            if (injuryDescEl) injuryDescEl.innerHTML = '<span style="color:#67e8f9;">Rehabilitacija:</span> Hoja v klanec (naklon 7–8%), hitrost ~4.8–5.2 km/h, mehko blaženje 30 kPa, brez sunkovitega teka po ravnem.';
-        } else {
-            if (injuryTitleEl) injuryTitleEl.textContent = 'Sklepi & Varnost';
-            if (injuryDescEl) injuryDescEl.textContent = h.injuries || 'Brez zaznanih poškodb. Ohranjajte stabilno tekaško kadenco.';
+        if (injuryTitleEl) injuryTitleEl.textContent = h.injuries ? 'Poškodbe in omejitve' : 'Sklepi in varnost';
+        if (injuryDescEl) injuryDescEl.textContent = h.injuries || 'Brez vpisanih poškodb. Ohranjajte stabilno kadenco.';
+
+        const adviceEl = document.getElementById('holPhysiologyAdviceText');
+        if (adviceEl) {
+            const kpaRec = getRecommendedKpa(weight, currentUser);
+            adviceEl.innerHTML = `
+                • <strong style="color:var(--accent-green);">Kardio:</strong> Cona 2 je <strong>${fatBurnMin}–${fatBurnMax} BPM</strong> (60–70 % max HR). Intenzivnost prilagodi počutju.<br>
+                • <strong style="color:var(--accent-cyan);">Blaženje:</strong> Na konzoli nastavi približno <strong>${kpaRec} kPa</strong> (koraki po 10). Aplikacija tlaka ne nastavi sama.<br>
+                • <strong style="color:var(--accent-orange);">Regeneracija:</strong> Po vadbi hidracija in lahkotno raztezanje.
+            `;
         }
 
         // 6. Zdravstvene vrednosti v pregledni kartici
@@ -7398,24 +7391,7 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
         setVal('holHealthHeadachesVal', h.headaches, 'Nikoli / zelo redko');
         setVal('holHealthStressVal', `${h.stressLevel || 'Zmerna raven'} (Energija: ${h.energyLevel || 'Dobra'})`);
 
-        // 7. Fiziološki nasvet za profil
-        const adviceEl = document.getElementById('holPhysiologyAdviceText');
-        if (adviceEl) {
-            if (currentUser === 'Miha') {
-                adviceEl.innerHTML = `
-                    • <strong style="color:var(--accent-green);">Optimalen kardio režim:</strong> Zaradi sprednje tibialne mišice (golenica) je tek po ravnem odsvetovan. Hoja pod <strong>naklonom 7–8 % pri hitrosti 4.8–5.2 km/h</strong> omogoča popolno razbremenitev pokostnice, hkrati pa v Coni 2 (<strong>${fatBurnMin}–${fatBurnMax} BPM</strong>) maksimalno kuri maščobo.<br>
-                    • <strong style="color:var(--accent-cyan);">Blaženje tekalne steze:</strong> Priporočen tlak zračnega blaženja je <strong>30 kPa</strong> za mehak pristanek stopala.<br>
-                    • <strong style="color:var(--accent-orange);">Regeneracija:</strong> Po hoji naredite nežno raztezanje meč in dorzifleksijo stopal ter zaužijte magnezij za preprečevanje zakrčenosti.
-                `;
-            } else {
-                adviceEl.innerHTML = `
-                    • <strong style="color:var(--accent-green);">Optimalen kardio režim:</strong> Intervalni tek ali zmeren aerobni tek v Coni 2 (<strong>${fatBurnMin}–${fatBurnMax} BPM</strong>) z naklonom 1–3 % za stabilno krepitev srčno-žilnega sistema.<br>
-                    • <strong style="color:var(--accent-pink);">Ženski fiziološki profil:</strong> Prilagodite intenzivnost počutju in fazi regeneracije. Poskrbite za zadosten vnos beljakovin in hidracijo z elektroliti.
-                `;
-            }
-        }
-
-        // 8. Makrohranila v zavihku prehrane
+        // Makrohranila v zavihku prehrane
         const proteinG = Math.round(weight * 1.8);
         const fatG = Math.round(weight * 0.85);
         const carbsG = Math.max(80, Math.round((targetCals - (proteinG * 4 + fatG * 9)) / 4));
@@ -7459,7 +7435,7 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
             dateEl.textContent = new Date().toLocaleDateString('sl-SI', { weekday: 'long', day: 'numeric', month: 'long' });
         }
 
-        const savedState = JSON.parse(localStorage.getItem(getDailySupplementStorageKey())) || {};
+        const savedState = readJsonStorage(getDailySupplementStorageKey(), {});
 
         const defaultSupps = [
             { id: 'd3k2', label: 'Vitamin D3 + K2 (kapljice)', timing: 'Zjutraj ob zajtrku', form: 'Kapljice' },
@@ -7495,7 +7471,7 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
 
     function toggleHolisticSupplement(suppId, isChecked) {
         const key = getDailySupplementStorageKey();
-        const savedState = JSON.parse(localStorage.getItem(key)) || {};
+        const savedState = readJsonStorage(key, {});
         if (isChecked) {
             savedState[suppId] = true;
         } else {
@@ -7529,7 +7505,7 @@ Uporabi null, če vrednosti ni mogoče zanesljivo prebrati.
 Naloga: Sestavi PODROBEN IN KONKRETEN JEDILNIK ZA DANAŠNJI DAN za uporabnika ${currentUser}.
 Stil prehrane: ${dietStyle}
 Upoštevaj:
-- Težo, spol, cilje vadbe na tekalni stezi (kurjenje maščob v Coni 2, zaščita golenice/tibialis).
+- Težo, spol in cilje vadbe, ki so vpisani v profilu (cona 2 je 60–70 % max HR).
 - Časovno razporeditev obrokov (zajtrk, obrok pred vadbo, regeneracijski obrok po vadbi, lahka večerja za spanec).
 - Točne gramature (npr. 80g ovsenih kosmičev, 200g piščančjih prsi, 150g borovnic), makrohranila (B / M / OH) in kalorije na obrok.
 - Preprosto pripravo z dostopnimi sestavinami.
@@ -7570,7 +7546,7 @@ Odgovori v slovenščini, pregledno z ikonami in strukturiranimi odstavki.`;
 
 Naloga: Preglej prehranske dodatke, njihove oblike (kapsule, praški, kapljice) in varnost za uporabnika ${currentUser}.
 Vključi:
-1) Oceno primernosti dodatkov glede na zdravstveno stanje, zdravila, poškodbo golenice (tibialis) in tek na stezi.
+1) Oceno primernosti dodatkov glede na vpisano zdravstveno stanje, zdravila in tek na stezi.
 2) Časovno sinergijo (kdaj vzeti kaj za maksimalno absorpcijo in preprečevanje motenj spanca).
 3) Opozorila glede varnosti ali morebitnih interakcij.
 Odgovori v slovenščini, kratko in strokovno.`;
@@ -7639,7 +7615,7 @@ Odgovori v slovenščini, praktično in jedrnato.`;
 
 Naloga: Naredi 360° CELOSTNI ZDRAVSTVENI & ŠPORTNI NAČRT OSKRBE za ${currentUser}.
 Strokovno in celovito obravnavaj:
-1. 🩺 ZDRAVSTVENA OBRAVNAVA & PREVENTIVA (varna vadba, krvni tlak, zdravila, zaščita golenice/tibialis z naklonom 7–8%).
+1. 🩺 ZDRAVSTVENA OBRAVNAVA & PREVENTIVA (varna vadba, krvni tlak, zdravila in samo tiste omejitve, ki so vpisane v profilu).
 2. 🥗 NAČRT PREHRANJEVANJA (dnevni kalorijski in makro cilji za Zone 2 kurjenje maščob, razporeditev obrokov okoli teka).
 3. 💊 PREHRANSKI DODATKI V RAZLIČNIH OBLIKAH (kapsule, praški, kapljice, točen čas jemanja in namen).
 4. 😴 SPANJE, REGENERACIJA & KORTIZOL (protokol za znižanje stresa in globok nočni spanec).
@@ -8626,20 +8602,19 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     // --- KALKULATOR & NAČRTOVALEC IZGUBE TEŽE ---
-    function calculateTreadmillKcal(weightKg, speedKmh, inclinePct, durationMin) {
-        if (!weightKg || weightKg <= 0 || !durationMin || durationMin <= 0) return 0;
+    function calculateTreadmillKcal(weightKg, speedKmh, inclinePct, durationMin, round = true) {
+        if (!weightKg || weightKg <= 0 || !durationMin || durationMin <= 0 || !speedKmh || speedKmh <= 0) return 0;
         const speedMpm = (speedKmh * 1000) / 60;
-        const grade = inclinePct / 100;
+        const grade = Math.max(0, Number(inclinePct) || 0) / 100;
         let vo2 = 0;
         if (speedKmh <= 6.4) {
-            // Hoja (ACSM walking equation)
             vo2 = (0.1 * speedMpm) + (1.8 * speedMpm * grade) + 3.5;
         } else {
-            // Tek (ACSM running equation)
             vo2 = (0.2 * speedMpm) + (0.9 * speedMpm * grade) + 3.5;
         }
-        const kcalPerMin = (vo2 * weightKg / 1000) * 5.0;
-        return Math.round(kcalPerMin * durationMin);
+        const kcal = (vo2 * weightKg / 1000) * 5.0 * durationMin;
+        if (!Number.isFinite(kcal) || kcal < 0) return 0;
+        return round ? Math.round(kcal) : kcal;
     }
 
     function recalcWeightLossPlan() {
@@ -8648,7 +8623,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const freqSelect = document.getElementById('calcWorkoutsPerWeek');
         const dietSelect = document.getElementById('calcDietDeficit');
 
-        const currentWeight = parseFloat(curWeightInput?.value) || realWeightKg || (currentUser === 'Miha' ? 89.9 : 62.0);
+        const currentWeight = parseFloat(curWeightInput?.value) || realWeightKg || 70;
         let targetWeight = parseFloat(targetWeightInput?.value);
         if (isNaN(targetWeight) || targetWeight <= 0) {
             targetWeight = Math.max(45, Math.round(currentWeight - 5));
@@ -8739,7 +8714,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     function syncWeightLossCalcToProfile() {
         const curWeightInput = document.getElementById('calcCurrentWeight');
         const targetWeightInput = document.getElementById('calcTargetWeight');
-        const profWeight = realWeightKg || userProfiles[currentUser]?.weightKg || (currentUser === 'Miha' ? 89.9 : 62.0);
+        const profWeight = realWeightKg || userProfiles[currentUser]?.weightKg || 70;
 
         if (curWeightInput) curWeightInput.value = Number(profWeight).toFixed(1);
 
@@ -8747,7 +8722,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         if (savedTarget && targetWeightInput) {
             targetWeightInput.value = parseFloat(savedTarget).toFixed(1);
         } else if (targetWeightInput) {
-            const defTarget = currentUser === 'Miha' ? 80.0 : (currentUser === 'Veronika' ? 57.0 : Math.round(profWeight * 0.9));
+            const defTarget = Math.round(Number(profWeight) * 0.9) || 63;
             targetWeightInput.value = defTarget.toFixed(1);
         }
         recalcWeightLossPlan();
@@ -8804,7 +8779,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 console.warn("Napaka pri pridobivanju prog iz Supabase:", e);
             }
         }
-        const local = JSON.parse(localStorage.getItem('my_saved_yt_videos')) || [];
+        const local = readJsonStorage('my_saved_yt_videos', []);
         local.forEach(loc => {
             if (!videos.some(v => v.video_url === loc.video_url || v.name === loc.name)) {
                 videos.push(loc);
@@ -8837,7 +8812,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             }
         }
 
-        let localRoutes = JSON.parse(localStorage.getItem('my_saved_yt_videos')) || [];
+        let localRoutes = readJsonStorage('my_saved_yt_videos', []);
         localRoutes.unshift({ id: Date.now(), name: fullTitle, video_url: url });
         localStorage.setItem('my_saved_yt_videos', JSON.stringify(localRoutes));
 
@@ -8858,22 +8833,25 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         }
 
         container.innerHTML = savedVideos.map(item => {
-            const vidId = extractYouTubeId(item.video_url);
-            const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : null;
-            const iconHtml = thumbUrl ? `<img src="${thumbUrl}" class="video-thumb-icon" alt="Thumb">` : `<div class="video-thumb-icon">🎬</div>`;
+            const vidId = extractYouTubeId(String(item.video_url || ''));
+            const safeVid = vidId && /^[\w-]{11}$/.test(vidId) ? vidId : '';
+            const iconHtml = safeVid ? `<img src="https://img.youtube.com/vi/${safeVid}/hqdefault.jpg" class="video-thumb-icon" alt="">` : `<div class="video-thumb-icon">🎬</div>`;
             const isPlayingThis = (currentPlayingVideoUrl === item.video_url && isVideoPlaying);
+            const urlAttr = encodeJsAttr(item.video_url || '');
+            const idAttr = encodeJsAttr(String(item.id ?? ''));
+            const nameHtml = escapeHtmlLite(item.name || '');
 
             return `
             <div style="background: rgba(255,255,255,0.05); padding: 0.4rem 0.75rem; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem; overflow: hidden;">
                     ${iconHtml}
                     <div style="display: flex; flex-direction: column; overflow: hidden;">
-                        <span style="font-size: 0.85rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">⭐ ${item.name}</span>
+                        <span style="font-size: 0.85rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">⭐ ${nameHtml}</span>
                     </div>
                 </div>
                 <div style="display: flex; gap: 0.3rem; shrink: 0;">
-                    <button class="btn ${isPlayingThis ? 'btn-danger' : 'btn-primary'}" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playSavedYouTube('${item.video_url}')">${isPlayingThis ? '⏹ Ustavi' : '▶ Predvajaj'}</button>
-                    <button class="btn btn-danger" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" onclick="deleteSavedYouTube('${item.id}')">🗑</button>
+                    <button class="btn ${isPlayingThis ? 'btn-danger' : 'btn-primary'}" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="playSavedYouTube(decodeURIComponent('${urlAttr}'))">${isPlayingThis ? '⏹ Ustavi' : '▶ Predvajaj'}</button>
+                    <button class="btn btn-danger" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;" onclick="deleteSavedYouTube(decodeURIComponent('${idAttr}'))">🗑</button>
                 </div>
             </div>
             `;
@@ -8918,7 +8896,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             if (supabaseClient && id) {
                 await supabaseClient.from('routes').delete().eq('id', id);
             }
-            let localRoutes = JSON.parse(localStorage.getItem('my_saved_yt_videos')) || [];
+            let localRoutes = readJsonStorage('my_saved_yt_videos', []);
             localRoutes = localRoutes.filter(r => r.id != id);
             localStorage.setItem('my_saved_yt_videos', JSON.stringify(localRoutes));
             await loadSavedYouTubeVideos();
@@ -9588,6 +9566,28 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         return 0;
     }
 
+    function smoothedGpxIncline(distanceKm) {
+        if (!gpxPoints.length) return 0;
+        const windowKm = 0.08;
+        let sum = 0;
+        let n = 0;
+        for (const p of gpxPoints) {
+            if (Math.abs(Number(p.distKm) - distanceKm) <= windowKm) {
+                const inc = Number(p.inclinePct);
+                if (Number.isFinite(inc)) {
+                    sum += inc;
+                    n++;
+                }
+            }
+        }
+        if (!n) {
+            const next = gpxPoints.find(p => p.distKm >= distanceKm) || gpxPoints[gpxPoints.length - 1];
+            sum = Number(next?.inclinePct) || 0;
+            n = 1;
+        }
+        return Math.min(Math.max(0, sum / n), maxInclineLimit);
+    }
+
     function workoutMetricsTick() {
         if (!isTreadmillControllable() && !isWorkoutActive && !startTime) return;
 
@@ -9603,8 +9603,8 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
         if ((isWorkoutActive || startTime) && spd > 0.2) {
             const bmrFactor = userProfiles[currentUser]?.bmrFactor || 1.0;
-            const met = spd * 1.1;
-            totalCalories += met * realWeightKg * bmrFactor * (dtSec / 3600);
+            const inclinePct = Number(currentIncline) || 0;
+            totalCalories += calculateTreadmillKcal(realWeightKg, spd, inclinePct, dtSec / 60, false) * bmrFactor;
         }
 
         // Kadenca (ocena iz hitrosti)
@@ -9661,13 +9661,12 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         }
 
         if (isGpxFollowingActive && gpxPoints.length > 0) {
-            const currentTargetPoint = gpxPoints.find(p => p.distKm >= currentDistance);
-            if (currentTargetPoint) {
-                const targetIncline = Math.min(currentTargetPoint.inclinePct, maxInclineLimit);
-                if (Math.abs(currentIncline - targetIncline) >= 0.5) {
-                    lastTargetIncline = targetIncline;
-                    setTreadmillIncline(targetIncline);
-                }
+            const targetIncline = smoothedGpxIncline(currentDistance);
+            const baseline = lastGpxCommandedIncline == null ? currentIncline : lastGpxCommandedIncline;
+            if (Math.abs(baseline - targetIncline) >= 1.0) {
+                lastGpxCommandedIncline = targetIncline;
+                lastTargetIncline = targetIncline;
+                setTreadmillIncline(targetIncline);
             }
         }
     }
@@ -9897,13 +9896,21 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     async function setTreadmillIncline(inclinePercent) {
+        const safeIncline = Math.min(Math.max(0, Number(inclinePercent) || 0), maxInclineLimit);
         if (treadmillProtocol === 'fitshow') {
-            const spd = currentSpeed > 0.5 ? currentSpeed : lastTargetSpeed;
-            return applyTreadmillTargets(spd, inclinePercent, { start: false });
+            if (!fitshowWriteChar) return false;
+            const spd = currentSpeed > 0.5 ? currentSpeed : (lastTargetSpeed > 0.5 ? lastTargetSpeed : 0);
+            lastTargetIncline = safeIncline;
+            try {
+                await sendFitshowSpeedIncline(spd, safeIncline);
+                return true;
+            } catch (e) {
+                console.error('setTreadmillIncline:', e);
+                return false;
+            }
         }
         if (!controlPointChar) return false;
         try {
-            const safeIncline = Math.min(Math.max(0, inclinePercent), maxInclineLimit);
             const rawIncline = Math.round(safeIncline * 10);
             const buffer = new ArrayBuffer(3);
             const view = new DataView(buffer);
@@ -10134,7 +10141,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     function getLocalSavedPrograms() {
-        return JSON.parse(localStorage.getItem(getSavedProgramsStorageKey())) || [];
+        return readJsonStorage(getSavedProgramsStorageKey(), []);
     }
 
     function setLocalSavedPrograms(list) {
@@ -10153,7 +10160,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         await refreshSavedProgramsList();
         // Naloži zadnji privzeti program uporabnika
         if (!supabaseClient) {
-            const local = JSON.parse(localStorage.getItem(`ble_program_${currentUser}`)) || [];
+            const local = readJsonStorage(`ble_program_${currentUser}`, []);
             const localName = localStorage.getItem(`ble_program_name_${currentUser}`) || 'Moj program';
             if (local.length) {
                 programSteps = local;
@@ -10363,7 +10370,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             <option value="12-3-30">🏔️ Metoda 12-3-30 (Naklon 12%, 30 min)</option>
             <option value="zone2">💓 Cona 2 Kardio (Fat Burn Enakomerno 40 min)</option>
             <option value="hiit">⚡ HIIT Intervali (10x šprint/hoja 30 min)</option>
-            <option value="tibialis">🦵 Tibialis Relief (35 min) - Strma Hoja (Miha)</option>
+            <option value="tibialis">🦵 Strma hoja (35 min)</option>
             <option value="fatburn">🔥 Fat Burn Low Impact (20 min)</option>
             <option value="current">📋 Trenutni program (iz graditelja)</option>
             <option value="ai">✨ AI Progressive Incline (generiraj nov)</option>
@@ -10553,6 +10560,10 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     async function executeStep(step, isFirstStep = false) {
+        if (activeProgramInterval) {
+            clearInterval(activeProgramInterval);
+            activeProgramInterval = null;
+        }
         stepTimeRemaining = step.duration;
 
         // Ob menjavi intervala: 3 kratki + 1 dolg pisk (brez gledanja v zaslon)
@@ -10965,7 +10976,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 alert(`Napaka pri pošiljanju GPX: ${e.message}`);
             }
         } else {
-            let localGpx = JSON.parse(localStorage.getItem('my_saved_gpx_routes')) || [];
+            let localGpx = readJsonStorage('my_saved_gpx_routes', []);
             localGpx.unshift({ id: Date.now(), name: fullRouteTitle, gpx_data: currentLoadedGpxXml });
             localStorage.setItem('my_saved_gpx_routes', JSON.stringify(localGpx));
             alert(`GPX proga '${customName}' je shranjena lokalno!`);
@@ -10996,6 +11007,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         }
 
         isGpxFollowingActive = true;
+        lastGpxCommandedIncline = null;
         isWorkoutActive = true;
         hasHadSpeedBefore = false;
         treadmillBeltStarted = false;
@@ -11010,6 +11022,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const ok = await applyTreadmillTargets(5.0, initialInc, { start: true });
         if (!ok) {
             isGpxFollowingActive = false;
+            lastGpxCommandedIncline = null;
             isWorkoutActive = false;
             return alert("Steza ni sprejela ukazov za zagon GPX proge.");
         }
@@ -11267,6 +11280,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         isWorkoutActive = false;
         isProgramActive = false;
         isGpxFollowingActive = false;
+        lastGpxCommandedIncline = null;
         hideHudProgramProgress();
         exitVideoHudFullscreen();
         closeFullscreenHud();
@@ -11352,7 +11366,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     function showAiDiagnosticModal(snapshot = null) {
         activeModalSnapshot = snapshot;
         const user = snapshot?.user_name || snapshot?.user || currentUser;
-        const isFemale = userProfiles[user]?.gender === 'female' || String(user).toLowerCase().includes('veronik');
+        const isFemale = userProfiles[user]?.gender === 'female';
         const runnerIcon = isFemale ? '👩' : '👨';
         const maxHr = getProfileMaxHr(user);
 
@@ -11419,38 +11433,20 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const is12330Prog = progNameLower.includes('12-3-30') || (incAvg >= 10.0 && distKm > 0.5);
         const isZone2Prog = progNameLower.includes('cona 2') || progNameLower.includes('zone 2');
         const isHiitProg = progNameLower.includes('hiit') || progNameLower.includes('šprint');
-        const isFatBurnProg = progNameLower.includes('fat burn');
-        const isTibialisProg = progNameLower.includes('tibialis');
+        const who = user || 'tekač';
 
-        if (isFemale) {
-            if (is12330Prog) {
-                userAdvice = `🎉 Izjemno Veronika! Uspešno si opravila metodo <strong>12-3-30 (hoja v klanec)</strong>. S povprečnim naklonom ${incAvg.toFixed(1)}% si dosegla vrhunsko porabo (${cals} kcal) ob minimalnem vplivu na sklepe. Tvoje telo bo maščobe pospešeno porabljalo tudi med regeneracijo!`;
-            } else if (isHiitProg) {
-                userAdvice = `⚡ Bravo Veronika! HIIT intervali so pospešili tvoj metabolizem in sprožili <strong>EPOC efekt</strong> (afterburn), kar pomeni dodatno kurjenje kalorij še ure po vadbi (${cals} kcal). Poskrbi za hidracijo.`;
-            } else if (isZone2Prog) {
-                userAdvice = `💓 Odlično Veronika! Z vadbo v Coni 2 si vzdrževala optimalno območje za kurjenje maščob (<strong>${z2Min}–${z2Max} BPM</strong>). To je najhitrejša pot do stabilne aerobne baze in vitke postave.`;
-            } else if (isFatBurnProg) {
-                userAdvice = `🎉 Čestitke Veronika! Uspešno si zaključila program <strong>Fat Burn Low Impact</strong>. Program z naklonom do 6% je aktiviral glutealne mišice in pospešil porabo maščob brez nepotrebnih udarcev na sklepe. Tvoje optimalno območje za regeneracijo in kurjenje maščob je <strong>${z2Min}–${z2Max} BPM</strong>.`;
-            } else if (incAvg >= 3.0) {
-                userAdvice = `Odlično Veronika! Vadba s povprečnim naklonom ${incAvg.toFixed(1)}% je odlična za krepitev zadnje verige in visoko porabo (${cals} kcal). Za optimalno kurjenje maščob vzdržuj utrip v območju <strong>${z2Min}–${z2Max} BPM</strong>.`;
-            } else {
-                userAdvice = `Bravo Veronika! Uspešno opravljen trening s tempom ${paceFormatted} in porabljenimi ${cals} kcal. Kadenca ${baseCadence} korakov/min kaže na lepo tekaško ekonomijo. Ne pozabi na hidracijo in lahkotno raztegovanje.`;
-            }
+        if (is12330Prog) {
+            userAdvice = `Izjemno, ${who}! Metoda 12-3-30 (hoja v klanec) je prinesla ${cals} kcal ob povprečnem naklonu ${incAvg.toFixed(1)}%.`;
+        } else if (isHiitProg) {
+            userAdvice = `Bravo, ${who}! HIIT intervali so dvignili porabo na ${cals} kcal. Po vadbi poskrbi za hidracijo.`;
+        } else if (isZone2Prog) {
+            userAdvice = `Odlično, ${who}! Vadba v coni 2 (${z2Min}–${z2Max} BPM, 60–70 % max HR) gradi aerobno bazo.`;
+        } else if (incAvg >= 3) {
+            userAdvice = `Odlično, ${who}! Povprečni naklon ${incAvg.toFixed(1)}% in ${cals} kcal. Za cono 2 drži utrip med ${z2Min} in ${z2Max} BPM.`;
         } else {
-            if (is12330Prog) {
-                userAdvice = `🏔️ Izjemno Miha! Z metodo <strong>12-3-30 (12% naklon)</strong> si dosegel vrhunsko porabo kalorij (${cals} kcal), tvoja sprednja golenica (tibialis) pa je bila popolnoma varna pred udarci! To je najmočnejše orodje za doseganje ciljne teže.`;
-            } else if (isHiitProg) {
-                userAdvice = `⚡ Odličen HIIT trening Miha! Intervalni šprinti so aktivirali hitra mišična vlakna in sprožili <strong>EPOC učinek</strong> (${cals} kcal). Odlično za dvig VO2 max in pospešeno porabo maščob.`;
-            } else if (isZone2Prog) {
-                userAdvice = `💓 Super vadba Miha! Kardio v Coni 2 (<strong>${z2Min}–${z2Max} BPM</strong>) gradi mitohondrije v mišicah in kuri čisto maščobo ob minimalni utrujenosti. Idealno za redno vadbo večkrat na teden.`;
-            } else if (isTibialisProg || incAvg >= 6.0) {
-                userAdvice = `Odlično Miha! S povprečnim naklonom ${incAvg.toFixed(1)}% je bila anteriorna golenica (tibialis) povsem razbremenjena udarcev, poraba kalorij (${cals} kcal) pa izjemna. Za optimalno regeneracijo spij dovolj tekočine z elektroliti.`;
-            } else {
-                userAdvice = `Dober trening Miha! Za razbremenitev tibialisa in večjo porabo priporočamo naklon med 6% in 8% ter stabilen ritem s kadenco okoli ${baseCadence} korakov/min. Optimalna cona za kurjenje maščob pri tebi je <strong>${z2Min}–${z2Max} BPM</strong>.`;
-            }
+            userAdvice = `Bravo, ${who}! Trening s tempom ${paceFormatted} in ${cals} kcal je zaključen.`;
         }
 
-        // Cone srčnega utripa
         const zTimes = snapshot?.sessionZoneTimes || snapshot?.zone_times || zoneTimes || {};
         const fmtZone = (sec) => {
             const s = Math.max(0, Math.round(sec));
@@ -11649,7 +11645,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     let manualWorkoutImageDataUrl = null;
 
     function getLocalHistoryAll() {
-        return JSON.parse(localStorage.getItem('ble_history_v4')) || [];
+        return readJsonStorage('ble_history_v4', []);
     }
 
     function setLocalHistoryAll(arr) {
@@ -11657,7 +11653,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     function getWorkoutImagesMap() {
-        return JSON.parse(localStorage.getItem('ble_workout_imgs_v1')) || {};
+        return readJsonStorage('ble_workout_imgs_v1', {});
     }
 
     function setWorkoutImagesMap(map) {
@@ -11865,9 +11861,7 @@ Uporabi null, če vrednosti ni.`;
             user_name: currentUser,
             duration_sec: durationSec,
             distance_km: parseFloat(distance.toFixed(2)),
-            gravity_pct: 100,
             effective_weight_kg: weight,
-            impact_saved_kg: 0,
             calories: Math.round(calories || 0),
             avg_hr: Math.round(avgHr || 0) || 0,
             gpx_name: gpxName,
@@ -11978,9 +11972,7 @@ Uporabi null, če vrednosti ni.`;
                         user_name: currentUser,
                         duration_sec: dur,
                         distance_km: dist,
-                        gravity_pct: 100,
                         effective_weight_kg: item.effective_weight_kg || item.user_weight_kg || realWeightKg || 70,
-                        impact_saved_kg: 0,
                         calories: item.calories || 0,
                         avg_hr: item.avg_hr || item.avgHr || 0,
                         gpx_name: item.gpx_name || encodeManualGpxName({ notes: item.notes || '', source: item.source || 'steza' }),
@@ -12094,9 +12086,7 @@ Uporabi null, če vrednosti ni.`;
             user_name: currentUser,
             duration_sec: Math.max(1, durationSec),
             distance_km: distKm,
-            gravity_pct: 100,
             effective_weight_kg: realWeightKg || userProfiles[currentUser]?.weightKg || 70,
-            impact_saved_kg: 0,
             calories: cals,
             avg_hr: avgHr,
             gpx_name: gpxMeta
@@ -12232,20 +12222,23 @@ Uporabi null, če vrednosti ni.`;
             const sourceLabel = meta.source === 'manual' ? '✍️ Ročno' : (meta.source === 'gpx' ? '🗺️ GPX' : (meta.source === 'interval' ? '⚡ Intervali' : '🏃 Steza'));
             const rowId = `histimg_${String(item.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
+            const noteHtml = meta.notes ? `<div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtmlLite(meta.notes)}</div>` : '';
+            const keyAttr = encodeJsAttr(key);
+            const idAttr = encodeJsAttr(String(item.id ?? ''));
             tbody.innerHTML += `
                 <tr>
-                    <td>${dateStr}${meta.notes ? `<div style="font-size:0.7rem;color:var(--text-muted);">${meta.notes}</div>` : ''}</td>
+                    <td>${escapeHtmlLite(dateStr)}${noteHtml}</td>
                     <td>${sourceLabel}</td>
                     <td>${min}m ${sec}s</td>
                     <td>${dist.toFixed(2)} km</td>
                     <td>${inclineDisplay}</td>
-                    <td>${weight} kg</td>
+                    <td>${escapeHtmlLite(weight)} kg</td>
                     <td>${cals} kcal</td>
                     <td>${hr}${hr !== '--' ? ' BPM' : ''}</td>
                     <td id="${rowId}" style="min-width:56px;">${meta.imageRef ? '…' : '—'}</td>
                     <td style="white-space: nowrap;">
-                        <button class="btn btn-purple" style="padding: 0.25rem 0.55rem; font-size: 0.75rem; margin-right: 0.35rem;" onclick="openWorkoutCardFromHistory('${key}')" title="Odpri kartico vadbe z vsemi merjenji">📊 Kartica</button>
-                        <button class="btn btn-danger" style="padding: 0.25rem 0.45rem; font-size: 0.75rem;" onclick="deleteHistoryItem('${item.id}')" title="Izbriši">🗑️</button>
+                        <button class="btn btn-purple" style="padding: 0.25rem 0.55rem; font-size: 0.75rem; margin-right: 0.35rem;" onclick="openWorkoutCardFromHistory(decodeURIComponent('${keyAttr}'))" title="Odpri kartico vadbe z vsemi merjenji">📊 Kartica</button>
+                        <button class="btn btn-danger" style="padding: 0.25rem 0.45rem; font-size: 0.75rem;" onclick="deleteHistoryItem(decodeURIComponent('${idAttr}'))" title="Izbriši">🗑️</button>
                     </td>
                 </tr>
             `;
@@ -12254,8 +12247,9 @@ Uporabi null, če vrednosti ni.`;
                 fetchWorkoutScreenshot(meta.imageRef).then(url => {
                     const cell = document.getElementById(rowId);
                     if (!cell) return;
-                    if (url) {
-                        cell.innerHTML = `<img src="${url}" alt="shot" style="height:44px;width:44px;object-fit:cover;border-radius:0.35rem;cursor:pointer;border:1px solid var(--card-border);" onclick="window.open('${url}','_blank')">`;
+                    const src = safeImageDataUrl(url);
+                    if (src) {
+                        cell.innerHTML = `<img src="${escapeHtmlLite(src)}" alt="" style="height:44px;width:44px;object-fit:cover;border-radius:0.35rem;cursor:pointer;border:1px solid var(--card-border);" onclick="window.open(this.src,'_blank')">`;
                     } else {
                         cell.textContent = '—';
                     }
@@ -12315,100 +12309,39 @@ Uporabi null, če vrednosti ni.`;
     }
 
     function exportWorkoutGPX() {
-        let points = (workoutLog && workoutLog.length) ? workoutLog
-            : (lastExportWorkoutLog && lastExportWorkoutLog.length) ? lastExportWorkoutLog
-            : [];
-
-        if (!points.length && activeModalSnapshot && activeModalSnapshot.sessionDurationSec > 0) {
-            const dur = Number(activeModalSnapshot.sessionDurationSec || 0);
-            const dist = Number(activeModalSnapshot.sessionDistance || 0);
-            const hr = Number(activeModalSnapshot.sessionAvgHr || 0);
-            const inc = Number(activeModalSnapshot.sessionAvgIncline || 0);
-            const spd = dur > 0 ? (dist / (dur / 3600)) : 0;
-            const stepSec = Math.max(2, Math.min(10, Math.floor(dur / 60) || 5));
-            const numPts = Math.floor(dur / stepSec);
-            points = [];
-            for (let i = 0; i <= numPts; i++) {
-                const elapsed = Math.min(dur, i * stepSec);
-                const frac = dur > 0 ? elapsed / dur : 0;
-                points.push({
-                    time: elapsed,
-                    distance: (dist * frac).toFixed(3),
-                    speed: spd.toFixed(1),
-                    incline: inc,
-                    hr: hr
-                });
-            }
-        }
-
-        if (!points.length) {
-            return alert("Ni zabeleženih točk za izvoz GPX datoteke. Najprej opravite trening ali odprite kartico vadbe.");
+        const route = (Array.isArray(gpxPoints) ? gpxPoints : []).filter((p) =>
+            Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon))
+        );
+        if (!route.length) {
+            alert('Za to vadbo ni shranjene GPX sledi s koordinatami. Izvoz zemljevida ni mogoč. Povzetek je v zgodovini in v CSV izvozu.');
+            return;
         }
 
         const dateIso = new Date().toISOString();
-        const exportUser = activeModalSnapshot?.user_name || activeModalSnapshot?.user || currentUser;
-        const sessionStartMs = (activeModalSnapshot && activeModalSnapshot.sessionStartTime)
-            ? activeModalSnapshot.sessionStartTime
-            : (startTime || (Date.now() - (Number(points[points.length - 1]?.time || points.length) * 1000)));
-
+        const exportUser = activeModalSnapshot?.user_name || currentUser || 'Uporabnik';
         let gpxXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-        gpxXml += `<gpx version="1.1" creator="Tekalna Steza Pro"\n`;
-        gpxXml += `  xmlns="http://www.topografix.com/GPX/1/1"\n`;
-        gpxXml += `  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n`;
-        gpxXml += `  xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"\n`;
-        gpxXml += `  xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/TrackPointExtension/v1 http://www.garmin.com/xmlschemas/TrackPointExtensionv1.xsd">\n`;
-        gpxXml += `  <metadata>\n`;
-        gpxXml += `    <name>Tek Trening - ${exportUser}</name>\n`;
-        gpxXml += `    <time>${dateIso}</time>\n`;
-        gpxXml += `  </metadata>\n`;
-        gpxXml += `  <trk>\n`;
-        gpxXml += `    <name>Tekalna Steza</name>\n`;
-        gpxXml += `    <type>running</type>\n`;
-        gpxXml += `    <trkseg>\n`;
-
-        points.forEach((pt, idx) => {
-            const elapsedSec = Number(pt.time);
-            const ptMs = Number.isFinite(elapsedSec)
-                ? (sessionStartMs + elapsedSec * 1000)
-                : (sessionStartMs + idx * 1000);
-            const ptTime = new Date(ptMs).toISOString();
-            const spd = Number(pt.speed) || 0;
-            const cad = spd > 0.5 ? Math.round(110 + (spd * 7)) : 0;
-            const hr = Math.max(0, Math.round(Number(pt.hr) || 0));
-            const ele = 300 + (Number(pt.incline) || 0) * 0.5;
-
-            // Fiksna baza (Ljubljana) + majhen napredek po razdalji za veljavno sled
-            const distKm = Number(pt.distance) || 0;
-            const lat = 46.0569 + (distKm * 0.00012);
-            const lon = 14.5058 + (distKm * 0.00016);
-
-            gpxXml += `      <trkpt lat="${lat.toFixed(7)}" lon="${lon.toFixed(7)}">\n`;
-            gpxXml += `        <ele>${ele.toFixed(1)}</ele>\n`;
-            gpxXml += `        <time>${ptTime}</time>\n`;
-            gpxXml += `        <extensions>\n`;
-            gpxXml += `          <gpxtpx:TrackPointExtension>\n`;
-            if (hr > 0) gpxXml += `            <gpxtpx:hr>${hr}</gpxtpx:hr>\n`;
-            gpxXml += `            <gpxtpx:cad>${cad}</gpxtpx:cad>\n`;
-            gpxXml += `          </gpxtpx:TrackPointExtension>\n`;
-            gpxXml += `        </extensions>\n`;
-            gpxXml += `      </trkpt>\n`;
+        gpxXml += `<gpx version="1.1" creator="Tekalna Steza Pro" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+        gpxXml += `  <metadata><name>GPX proga</name><time>${dateIso}</time></metadata>\n`;
+        gpxXml += `  <trk><name>${escapeHtmlLite(exportUser)}</name><trkseg>\n`;
+        route.forEach((p) => {
+            const lat = Number(p.lat);
+            const lon = Number(p.lon);
+            gpxXml += `    <trkpt lat="${lat.toFixed(7)}" lon="${lon.toFixed(7)}">\n`;
+            if (Number.isFinite(Number(p.ele))) gpxXml += `      <ele>${Number(p.ele).toFixed(1)}</ele>\n`;
+            gpxXml += `    </trkpt>\n`;
         });
-
-        gpxXml += `    </trkseg>\n`;
-        gpxXml += `  </trk>\n`;
-        gpxXml += `</gpx>\n`;
+        gpxXml += `  </trkseg></trk>\n</gpx>\n`;
 
         const blob = new Blob([gpxXml], { type: "application/gpx+xml" });
         const link = document.createElement("a");
-        const dateStr = new Date().toISOString().slice(0,19).replace(/[-:]/g, "").replace("T", "_");
+        const dateStr = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "_");
         link.href = URL.createObjectURL(blob);
-        link.download = `trening_health_connect_${currentUser}_${dateStr}.gpx`;
+        link.download = `proga_${dateStr}.gpx`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-
-        alert("GPX datoteka z vgrajenim utripom (<gpxtpx:hr>) in kadenco (<gpxtpx:cad>) je preneta!");
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+        alert('Izvožena je naložena GPX proga z izvirnimi koordinatami. Če sled ni bila shranjena ob vadbi, zemljevida iz zgodovine ni.');
     }
 
     function exportHistoryCSV() {
@@ -12557,7 +12490,7 @@ Uporabi null, če vrednosti ni.`;
             } catch(e) {}
         }
         if (userHistory.length === 0) {
-            const allHistory = JSON.parse(localStorage.getItem('ble_history_v4')) || [];
+            const allHistory = readJsonStorage('ble_history_v4', []);
             userHistory = allHistory.filter(i => (i.user || i.user_name) === currentUser);
         }
 

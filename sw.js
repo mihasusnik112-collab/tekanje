@@ -1,8 +1,19 @@
-const CACHE_NAME = 'treadmill-pro-v64';
+const CACHE_NAME = 'treadmill-pro-v65';
 const ASSETS_TO_CACHE = [
+  './index.html',
+  './treadmill.html',
   './manifest.json',
   './icon.svg'
 ];
+
+function isApiRequest(url) {
+  const host = url.hostname;
+  if (host === 'supabase.co' || host.endsWith('.supabase.co')) return true;
+  if (host === 'generativelanguage.googleapis.com') return true;
+  if (host === 'googleapis.com' || host.endsWith('.googleapis.com')) return true;
+  if (url.searchParams.has('key') || url.searchParams.has('apikey')) return true;
+  return false;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,10 +30,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// HTML + SW: vedno omrežje najprej (da pride nova verzija)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
+
+  if (req.method !== 'GET' || isApiRequest(url)) {
+    event.respondWith(fetch(req));
+    return;
+  }
+
   const isHtml =
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -50,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && url.origin === self.location.origin) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
