@@ -2651,6 +2651,286 @@ body.female-theme .sub-nav-bar {
     padding: 0.55rem 0.8rem;
     font-size: 0.8rem;
 }
+
+/* ============================================================================
+   🏆 ENOTEN SODOBEN ŠPORTNI SLOG (v75)
+   - Temni način kot privzeti z enim jasnim primarnim poudarkom (#10b981)
+   - Namenska barvna lestvica za 5 con srčnega utripa (Z1–Z5)
+   - Čista tipografija, prazna stanja, nežne animacije (prefers-reduced-motion)
+   - Prilagojeno telefonu, tablici ob stezi in računalniku
+   ============================================================================ */
+:root {
+    --accent-primary: #10b981;
+    --accent-primary-hover: #34d399;
+    --accent-primary-soft: rgba(16, 185, 129, 0.14);
+    --accent-primary-border: rgba(16, 185, 129, 0.42);
+    --accent-primary-glow: rgba(16, 185, 129, 0.28);
+
+    --surface-canvas: #060911;
+    --surface-card: rgba(13, 19, 33, 0.9);
+    --surface-tile: rgba(20, 29, 48, 0.72);
+    --surface-border: rgba(148, 163, 184, 0.13);
+    --surface-border-hover: rgba(148, 163, 184, 0.26);
+
+    /* Namenska barvna lestvica za cone utripa (Z1–Z5) */
+    --hr-z1: #38bdf8; /* Ogrevanje */
+    --hr-z2: #10b981; /* Cona 2 — Fat Burn */
+    --hr-z3: #f59e0b; /* Aerobno */
+    --hr-z4: #f97316; /* Anaerobno */
+    --hr-z5: #ef4444; /* Maksimalno */
+
+    --card-bg: var(--surface-card);
+    --card-border: var(--surface-border);
+    accent-color: var(--accent-primary);
+}
+
+body {
+    background:
+        radial-gradient(ellipse 90% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        linear-gradient(180deg, #090e1a 0%, #060911 100%);
+    letter-spacing: -0.005em;
+}
+
+body.female-theme {
+    --accent-primary: #0d9488;
+    --accent-primary-hover: #14b8a6;
+    --accent-primary-soft: rgba(13, 148, 136, 0.12);
+    --accent-primary-border: rgba(13, 148, 136, 0.38);
+    --accent-primary-glow: rgba(13, 148, 136, 0.22);
+    --surface-card: rgba(255, 255, 255, 0.94);
+    --surface-tile: rgba(245, 245, 244, 0.85);
+    --surface-border: rgba(120, 113, 108, 0.16);
+    background:
+        radial-gradient(ellipse 85% 40% at 50% -10%, rgba(13, 148, 136, 0.08), transparent 60%),
+        #fafaf9;
+}
+
+/* Odstrani barvni nered: enoten primarni poudarek za vse aktivne elemente */
+.brand-title {
+    background: linear-gradient(135deg, #f8fafc 20%, var(--accent-primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+body.female-theme .brand-title {
+    background: linear-gradient(135deg, #1c1917 20%, var(--accent-primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.clean-header {
+    background: rgba(11, 17, 30, 0.88);
+    border-color: var(--surface-border);
+}
+
+.user-pill.active,
+.user-pill.active.female-active {
+    background: var(--accent-primary);
+    color: #03221a;
+    font-weight: 800;
+    box-shadow: 0 4px 14px var(--accent-primary-glow);
+}
+
+body.female-theme .user-pill.active,
+body.female-theme .user-pill.active.female-active {
+    color: #ffffff;
+}
+
+.selector-btn.active,
+.sub-nav-btn.active,
+.hol-subtab-btn.active {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary-hover);
+    border-color: var(--accent-primary-border);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+}
+
+body.female-theme .selector-btn.active,
+body.female-theme .sub-nav-btn.active,
+body.female-theme .hol-subtab-btn.active {
+    color: var(--accent-primary);
+}
+
+/* Enotna hierarhija gumbov: 1 glavni CTA, umirjeni sekundarni, jasen rdeč za ustavitev */
+.btn-primary,
+.btn-huge-start {
+    background: linear-gradient(135deg, var(--accent-primary), #059669);
+    color: #022c22;
+    font-weight: 800;
+    box-shadow: 0 8px 22px var(--accent-primary-glow);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-huge-start:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--accent-primary-hover), var(--accent-primary));
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.38);
+}
+
+.btn-purple {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    border: 1px solid var(--surface-border-hover);
+    box-shadow: none;
+}
+
+.btn-purple:hover:not(:disabled) {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary-border);
+    color: var(--accent-primary-hover);
+}
+
+body.female-theme .btn-purple {
+    background: rgba(13, 148, 136, 0.08);
+    color: #0f766e;
+    border-color: rgba(13, 148, 136, 0.25);
+}
+
+/* Čiste, mirne kartice z doslednimi razmiki */
+.app-container {
+    gap: 1.15rem;
+}
+
+.section-view {
+    gap: 1.15rem;
+}
+
+.section-view.active {
+    animation: sectionFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sectionFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    border-radius: 1.25rem;
+    padding: 1.4rem;
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.home-hero-card {
+    background:
+        radial-gradient(ellipse 75% 55% at 0% 0%, rgba(16, 185, 129, 0.16), transparent 58%),
+        var(--surface-card);
+}
+
+.home-greeting {
+    background: linear-gradient(135deg, #ffffff 30%, #a7f3d0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.home-ready {
+    color: var(--accent-primary-hover);
+}
+
+.home-insight,
+.hol-card,
+.metric-card {
+    background: var(--surface-tile);
+    border: 1px solid var(--surface-border);
+    border-radius: 0.95rem;
+}
+
+.home-chip:hover {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary-border);
+}
+
+/* Nežna živa pulzacija indikatorja povezave */
+.dot.connected {
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    animation: liveDotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes liveDotPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+    50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.04); }
+}
+
+/* Barvna doslednost con srčnega utripa (Z1–Z5) */
+.hr-zone-cell[data-zone="1"] { background: var(--hr-z1) !important; }
+.hr-zone-cell[data-zone="2"] { background: var(--hr-z2) !important; }
+.hr-zone-cell[data-zone="3"] { background: var(--hr-z3) !important; }
+.hr-zone-cell[data-zone="4"] { background: var(--hr-z4) !important; }
+.hr-zone-cell[data-zone="5"] { background: var(--hr-z5) !important; }
+
+/* Lepa, namenska prazna stanja (tabele in seznami) */
+tbody td[colspan] {
+    padding: 2rem 1rem !important;
+    text-align: center !important;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.015);
+    border-bottom: none;
+}
+
+.empty-state-box {
+    padding: 1.5rem 1rem;
+    border-radius: 0.9rem;
+    border: 1px dashed var(--surface-border-hover);
+    background: rgba(255, 255, 255, 0.02);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Fokusni robovi v primarni barvi */
+:is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-primary-soft);
+}
+
+/* Tablica ob stezi (ležeče 768–1280px): maksimalna čitljivost in veliki dotiki */
+@media (min-width: 768px) and (max-width: 1280px) {
+    .app-container {
+        max-width: 1200px;
+    }
+    .hud-hero-card .metric-value {
+        font-size: clamp(2.6rem, 5.5vw, 4.25rem) !important;
+    }
+    .hud-tactile-btn {
+        min-height: 56px;
+        font-size: 1.08rem;
+    }
+}
+
+/* Računalnik (>= 1280px): zračna postavitev */
+@media (min-width: 1280px) {
+    .app-container {
+        max-width: 1220px;
+    }
+    .card {
+        padding: 1.55rem;
+    }
+}
+
+/* Upoštevaj uporabniško nastavitev za zmanjšano gibanje */
+@media (prefers-reduced-motion: reduce) {
+    .section-view.active,
+    .dot.connected,
+    .hr-hud-zone-badge.pulse,
+    .hr-zone-cell.active,
+    .app-toast,
+    .auth-spinner {
+        animation: none !important;
+    }
+}
     </style>
 </head>
 <body>
@@ -3657,7 +3937,7 @@ body.female-theme .sub-nav-bar {
                 <div class="card-title" style="color: var(--accent-green); display: flex; align-items: center; gap: 0.5rem;">
                     🔑 Gemini AI API Nastavitve &amp; Ključ
                 </div>
-                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v74)</span>
+                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v75)</span>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.45;">
                 Povezavo preveriš s svojim ključem iz Google AI Studio. Ključ se shrani v tvoj račun in je na voljo na vseh tvojih napravah. Aplikacija vgrajenega ključa nima.
@@ -5105,7 +5385,7 @@ body.female-theme .sub-nav-bar {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=74')
+            navigator.serviceWorker.register('./sw.js?v=75')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5162,7 +5442,7 @@ body.female-theme .sub-nav-bar {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v74';
+    const APP_BUILD = 'v75';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -9141,6 +9421,7 @@ body.female-theme .sub-nav-bar {
         if (!requireGeminiApiKey()) return;
         const out = document.getElementById('geminiOutputText');
         const keyType = geminiApiKey.startsWith('AQ.') ? 'Auth (AQ.)' : (geminiApiKey.startsWith('AIza') ? 'Standard (AIza)' : 'neznan');
+        const keyHint = geminiApiKey.length > 8 ? `…${geminiApiKey.slice(-4)}` : '••••';
         if (out) out.innerHTML = `<span style="color:var(--accent-cyan);">🔌 Testiram shranjeni ključ (${keyType}, build ${APP_BUILD})…</span>`;
 
         try {
