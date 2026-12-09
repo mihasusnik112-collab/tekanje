@@ -1,0 +1,9 @@
+{
+  "name": "tekalna-steza-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tekalna Steza Pro — PWA aplikacija za Bluetooth FTMS/FitShow stezo, HR merilnik, Supabase Auth in Gemini AI trenerja.",
+  "scripts": {
+    "test": "node --test tests/app.test.mjs"
+  }
+}

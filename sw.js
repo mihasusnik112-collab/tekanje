@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treadmill-pro-v64';
+const CACHE_NAME = 'treadmill-pro-v70';
 const ASSETS_TO_CACHE = [
   './manifest.json',
   './icon.svg'
