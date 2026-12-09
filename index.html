@@ -19,12 +19,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="https://www.youtube.com/iframe_api"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="https://www.youtube.com/iframe_api"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        :root {
+:root {
             color-scheme: dark;
             --bg-color: #070b14;
             --card-bg: rgba(15, 23, 42, 0.84);
@@ -2383,9 +2383,278 @@
                 scroll-behavior: auto !important;
             }
         }
+/* 🚀 HITRI TEK, 1M HUD, TOAST OBVESTILA IN POD-ZAVIHKI (v73) */
+.hud-hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.hud-hero-card {
+    background: rgba(8, 12, 20, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 1.15rem;
+    padding: 0.95rem 0.75rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.hud-hero-card.speed-hero {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: radial-gradient(circle at top, rgba(16, 185, 129, 0.22), rgba(8, 12, 20, 0.72));
+}
+
+.hud-hero-card.hr-hero {
+    border-color: rgba(244, 63, 94, 0.5);
+    background: radial-gradient(circle at top, rgba(244, 63, 94, 0.18), rgba(8, 12, 20, 0.72));
+}
+
+.hud-hero-card .metric-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #cbd5e1;
+}
+
+.hud-hero-card .metric-value {
+    font-size: clamp(2.35rem, 6vw, 4.1rem) !important;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.hud-hero-card.speed-hero .metric-value {
+    color: #6ee7b7;
+    text-shadow: 0 0 22px rgba(16, 185, 129, 0.4);
+}
+
+.hud-hero-card.hr-hero .metric-value {
+    color: #fda4af;
+    text-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+}
+
+.hud-secondary-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.hud-secondary-metrics .metric-card {
+    padding: 0.6rem 0.5rem;
+}
+
+.hud-secondary-metrics .metric-value {
+    font-size: clamp(1.35rem, 3vw, 1.9rem) !important;
+}
+
+.hud-live-controls {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.65rem;
+}
+
+.hud-ctrl-group {
+    background: rgba(8, 12, 20, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 1rem;
+    padding: 0.6rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.hud-ctrl-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hud-ctrl-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+}
+
+.hud-ctrl-btns.two-col {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.hud-tactile-btn {
+    min-height: 52px;
+    border-radius: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+    touch-action: manipulation;
+}
+
+.hud-tactile-btn:hover {
+    background: rgba(6, 182, 212, 0.28);
+    border-color: rgba(6, 182, 212, 0.55);
+}
+
+.hud-tactile-btn:active {
+    transform: scale(0.96);
+}
+
+.hud-tactile-btn.plus {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+}
+
+.hud-tactile-btn.minus {
+    background: rgba(249, 115, 22, 0.2);
+    border-color: rgba(249, 115, 22, 0.42);
+    color: #fed7aa;
+}
+
+@media (max-width: 768px) {
+    .hud-hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hud-live-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+.video-hud-actions .btn {
+    min-height: 44px;
+    min-width: 48px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.92rem;
+}
+
+/* Pod-zavihki za združeno 5-zavihkovo navigacijo */
+.sub-nav-bar {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    padding: 0.35rem;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+body.female-theme .sub-nav-bar {
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.sub-nav-btn {
+    flex: 1;
+    min-width: 110px;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.sub-nav-btn.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+    color: var(--accent-cyan);
+    border-color: rgba(6, 182, 212, 0.4);
+}
+
+/* Neblokirajoča toast obvestila (tudi čez celozaslonski HUD) */
+.app-toast-container {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: min(460px, calc(100vw - 1.5rem));
+    pointer-events: none;
+}
+
+.app-toast {
+    pointer-events: auto;
+    padding: 0.72rem 1rem;
+    border-radius: 0.85rem;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    animation: toastSlideIn 0.22s ease;
+}
+
+.app-toast.success { border-color: rgba(16, 185, 129, 0.65); color: #d1fae5; }
+.app-toast.warn    { border-color: rgba(245, 158, 11, 0.65); color: #fef3c7; }
+.app-toast.error   { border-color: rgba(239, 68, 68, 0.65);  color: #fecaca; }
+
+@keyframes toastSlideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Zložljiv ročni vnos v zgodovini */
+.manual-workout-details {
+    background: rgba(6, 182, 212, 0.08);
+    border: 1px solid rgba(6, 182, 212, 0.32);
+    border-radius: 0.85rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+}
+
+.manual-workout-details summary {
+    padding: 0.8rem 1rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent-cyan);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.manual-workout-details summary::-webkit-details-marker { display: none; }
+.manual-workout-details[open] summary { border-bottom: 1px solid rgba(6, 182, 212, 0.22); }
+.manual-workout-body { padding: 1rem; }
+
+/* BLE status vrstica v čarovniku za zagon */
+.wiz-ble-strip {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.8rem;
+}
     </style>
 </head>
 <body>
+<div id="appToastContainer" class="app-toast-container" role="status" aria-live="polite"></div>
 
 <!-- 🔐 PRIJAVNI ZASLON (SUPABASE AUTH) -->
 <div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authScreenTitle">
@@ -2522,18 +2791,15 @@
         </div>
     </header>
 
-    <!-- MINIMALISTIČNI IZBIRNIK -->
+    <!-- MINIMALISTIČNI 5-ZAVIHKOVNI IZBIRNIK -->
     <div class="clean-selector" id="appCleanSelector">
-        <button class="selector-btn active" data-section="secLive" onclick="switchSection('secLive', event)">🏃♂️ Tek v Živo</button>
-        <button class="selector-btn" data-section="secMedia" onclick="switchSection('secMedia', event)">🎬 Video in Audio</button>
-        <button class="selector-btn" data-section="secProfiles" onclick="switchSection('secProfiles', event)">⚙️ Profili & Vprašalnik</button>
-        <button class="selector-btn" data-section="secHolisticCare" onclick="switchSection('secHolisticCare', event)">🥗 Celostna Oskrba & Prehrana</button>
-        <button class="selector-btn" data-section="secGemini" onclick="switchSection('secGemini', event)">🤖 Gemini AI Asistent & Trener</button>
-        <button class="selector-btn" data-section="secPrograms" onclick="switchSection('secPrograms', event)">⏱️ Intervalni Programi</button>
-        <button class="selector-btn" data-section="secGpx" onclick="switchSection('secGpx', event)">🗺️ GPX & Supabase Proge</button>
-        <button class="selector-btn" data-section="secHistory" onclick="switchSection('secHistory', event)">📜 Zgodovina Vadb</button>
-        <button class="selector-btn" data-section="secStats" onclick="switchSection('secStats', event)">📊 Statistika</button>
+        <button class="selector-btn active" data-group="run" data-section="secLive" onclick="switchSection('secLive', event)">🏃 Tek</button>
+        <button class="selector-btn" data-group="programs" data-section="secPrograms" onclick="switchSection('secPrograms', event)">⏱️ Programi &amp; Proge</button>
+        <button class="selector-btn" data-group="history" data-section="secHistory" onclick="switchSection('secHistory', event)">📜 Zgodovina</button>
+        <button class="selector-btn" data-group="ai" data-section="secGemini" onclick="switchSection('secGemini', event)">🤖 AI &amp; Zdravje</button>
+        <button class="selector-btn" data-group="profile" data-section="secProfiles" onclick="switchSection('secProfiles', event)">⚙️ Profil</button>
     </div>
+    <div class="sub-nav-bar" id="appSubNavBar" style="display: none;"></div>
 
     <!-- SEKCIJA 1: TEK V ŽIVO — motivacijska domača stran -->
     <div id="secLive" class="section-view active">
@@ -2543,9 +2809,14 @@
             <div class="home-ready" id="homeReadyText">Si pripravljen/a na novo vadbo? Pritisni ZAČNI TEK.</div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem; position: relative; z-index: 1;">
-                <button class="btn btn-huge-start" onclick="openStartWorkoutWizard()">
-                    🚀 ZAČNI TEK
-                </button>
+                <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; flex: 1; min-width: 240px;">
+                    <button class="btn btn-huge-start" id="btnQuickStartRun" onclick="quickStartWorkout()" title="Zaženi tek v 1 dotiku z zadnjimi nastavitvami">
+                        ⚡ HITRI TEK
+                    </button>
+                    <button class="btn btn-purple" style="min-height: 52px; padding: 0.75rem 1.25rem; font-size: 0.98rem; font-weight: 800; border-radius: 1rem;" onclick="openStartWorkoutWizard()">
+                        🚀 Nastavi &amp; Začni
+                    </button>
+                </div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <button id="btnConnect" class="btn btn-primary" onclick="connectTreadmillBLE()">🔌 Poveži Stezo (FTMS)</button>
                     <button id="btnConnectHr" class="btn btn-secondary" onclick="connectHeartRateBLE()">❤️ Ura</button>
@@ -2816,31 +3087,36 @@
                 <div id="fsHudVideoHost" style="height:100%;min-height:220px;"></div>
             </div>
             <div class="fullscreen-hud-panel" style="display:flex;flex-direction:column;gap:0.75rem;">
-                <div class="metrics-grid" style="margin:0;">
-                    <div class="metric-card highlight-speed">
+                <!-- GLAVNE 4 METRIKE (BERLJIVE Z 1 METRA) -->
+                <div class="hud-hero-metrics">
+                    <div class="hud-hero-card speed-hero">
                         <div class="metric-label">Hitrost</div>
                         <div class="metric-value" id="valSpeed">0.0</div>
                         <div class="metric-unit">km/h</div>
                     </div>
-                    <div class="metric-card">
-                        <div class="metric-label">Naklon</div>
-                        <div class="metric-value" id="valIncline">0.0</div>
-                        <div class="metric-unit">%</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">Srčni Utrip</div>
-                        <div class="metric-value" id="valHr">--</div>
-                        <div class="metric-unit">BPM</div>
-                    </div>
-                    <div class="metric-card">
+                    <div class="hud-hero-card">
                         <div class="metric-label">Čas</div>
                         <div class="metric-value" id="valTime">00:00</div>
                         <div class="metric-unit">min : sec</div>
                     </div>
-                    <div class="metric-card">
+                    <div class="hud-hero-card hr-hero">
+                        <div class="metric-label">Srčni utrip</div>
+                        <div class="metric-value" id="valHr">--</div>
+                        <div class="metric-unit">BPM</div>
+                    </div>
+                    <div class="hud-hero-card">
                         <div class="metric-label">Razdalja</div>
                         <div class="metric-value" id="valDistance">0.00</div>
                         <div class="metric-unit">km</div>
+                    </div>
+                </div>
+
+                <!-- SEKUNDARNE METRIKE -->
+                <div class="hud-secondary-metrics">
+                    <div class="metric-card">
+                        <div class="metric-label">Naklon</div>
+                        <div class="metric-value" id="valIncline">0.0</div>
+                        <div class="metric-unit">%</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Kalorije</div>
@@ -2851,6 +3127,32 @@
                         <div class="metric-label">Kadenca</div>
                         <div class="metric-value" id="valCadence">0</div>
                         <div class="metric-unit">kor/min</div>
+                    </div>
+                </div>
+
+                <!-- VELIKI GUMBI ZA UPRAVLJANJE MED TEKOM -->
+                <div class="hud-live-controls">
+                    <div class="hud-ctrl-group">
+                        <div class="hud-ctrl-label">
+                            <span>⚡ Hitrost steze</span>
+                            <span>km/h</span>
+                        </div>
+                        <div class="hud-ctrl-btns">
+                            <button type="button" class="hud-tactile-btn minus" onclick="adjustLiveSpeed(-0.5)">−0.5</button>
+                            <button type="button" class="hud-tactile-btn minus" onclick="adjustLiveSpeed(-0.1)">−0.1</button>
+                            <button type="button" class="hud-tactile-btn plus" onclick="adjustLiveSpeed(0.1)">+0.1</button>
+                            <button type="button" class="hud-tactile-btn plus" onclick="adjustLiveSpeed(0.5)">+0.5</button>
+                        </div>
+                    </div>
+                    <div class="hud-ctrl-group">
+                        <div class="hud-ctrl-label">
+                            <span>⛰️ Naklon steze</span>
+                            <span>%</span>
+                        </div>
+                        <div class="hud-ctrl-btns two-col">
+                            <button type="button" class="hud-tactile-btn minus" onclick="adjustLiveIncline(-1.0)">−1%</button>
+                            <button type="button" class="hud-tactile-btn plus" onclick="adjustLiveIncline(1.0)">+1%</button>
+                        </div>
                     </div>
                 </div>
 
@@ -3355,7 +3657,7 @@
                 <div class="card-title" style="color: var(--accent-green); display: flex; align-items: center; gap: 0.5rem;">
                     🔑 Gemini AI API Nastavitve &amp; Ključ
                 </div>
-                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v72)</span>
+                <span class="badge" style="border-color: var(--accent-green); color: var(--accent-green);" id="appBuildBadge">(build v74)</span>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.45;">
                 Povezavo preveriš s svojim ključem iz Google AI Studio. Ključ se shrani v tvoj račun in je na voljo na vseh tvojih napravah. Aplikacija vgrajenega ključa nima.
@@ -4485,11 +4787,13 @@
                 Sinhronizacija prek Supabase za vsak profil (računalnik, tablica, telefoni).
             </div>
 
-            <!-- ROČNI VNOS VADBE + SCREENSHOT URE -->
-            <div style="background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.35); padding: 1rem; border-radius: 0.85rem; margin-bottom: 1rem;">
-                <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 0.65rem;">
-                    ✍️ Ročni vnos vadbe (npr. iz ure / zunaj)
-                </div>
+            <!-- ZLOŽLJIV ROČNI VNOS VADBE + SCREENSHOT URE -->
+            <details class="manual-workout-details">
+                <summary>
+                    <span>➕ Ročni vnos vadbe / screenshot ure</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">Razširi ▾</span>
+                </summary>
+                <div class="manual-workout-body">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin-bottom: 0.65rem;">
                     <div>
                         <label style="font-size:0.72rem;color:var(--text-muted);">Datum</label>
@@ -4534,7 +4838,8 @@
                 <button class="btn btn-huge-start" style="font-size:0.95rem;padding:0.65rem 1.1rem;" onclick="saveManualWorkout()">
                     💾 Shrani vadbo (sinhronizirano)
                 </button>
-            </div>
+                </div>
+            </details>
 
             <div class="table-responsive">
                 <table>
@@ -4604,6 +4909,18 @@
     <div class="modal-card" style="border-color: #10b981; background: #0b1120; color: #f8fafc; box-shadow: 0 25px 70px rgba(0,0,0,0.85), 0 0 35px rgba(16,185,129,0.25);">
         <h3 style="font-size: 1.45rem; font-weight: 800; color: #34d399; text-align: center; margin: 0; text-shadow: 0 0 16px rgba(52, 211, 153, 0.45);">🚀 ČAROVNIK ZA ZAGON TEKA</h3>
         <p style="font-size: 0.9rem; color: #cbd5e1; text-align: center; margin: 0; font-weight: 500;">Izberite želene nastavitve, video progo in glasbo za današnji trening.</p>
+
+        <!-- Stanje BLE steze in ure neposredno v čarovniku -->
+        <div class="wiz-ble-strip" id="wizBleStatusStrip">
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+                <span>🔌 Steza: <strong id="wizBleTreadmillState" style="color:#fca5a5;">Ni povezana</strong></span>
+                <span>❤️ Ura: <strong id="wizBleHrState" style="color:#94a3b8;">Ni povezana</strong></span>
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+                <button type="button" class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.76rem; min-height:34px;" onclick="connectTreadmillBLE().then(() => updateWizardBleStatusUi())">🔌 Steza</button>
+                <button type="button" class="btn btn-secondary" style="padding:0.3rem 0.65rem; font-size:0.76rem; min-height:34px;" onclick="connectHeartRateBLE().then(() => updateWizardBleStatusUi())">❤️ Ura</button>
+            </div>
+        </div>
 
         <!-- Dinamični priporočeni tlak glede na težo aktivnega profila -->
         <div style="background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.55); padding: 0.9rem 1.1rem; border-radius: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -4788,7 +5105,7 @@
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=71')
+            navigator.serviceWorker.register('./sw.js?v=74')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -4845,7 +5162,7 @@
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v72';
+    const APP_BUILD = 'v74';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -5328,13 +5645,7 @@
 
             renderUserSwitcher();
             await setUser(currentUser);
-            if (!chartsInitialized) {
-                initCharts();
-                chartsInitialized = true;
-            }
             fetchSupabaseRoutes();
-            await loadSavedYouTubeVideos();
-            await loadSavedYouTubeAudio();
             updateLiveMusicBarVisibility();
 
             loadMaxInclineFromProfile(currentUser);
@@ -5827,8 +6138,68 @@
         } catch (_) {}
     }
 
+    const NAV_GROUPS = {
+        run:      { sections: ['secLive'], subs: [] },
+        programs: {
+            sections: ['secPrograms', 'secGpx', 'secMedia'],
+            subs: [
+                { id: 'secPrograms', label: '⏱️ Intervalni programi' },
+                { id: 'secGpx',      label: '🗺️ GPX & Proge' },
+                { id: 'secMedia',    label: '🎬 Video & Avdio' }
+            ]
+        },
+        history: {
+            sections: ['secHistory', 'secStats'],
+            subs: [
+                { id: 'secHistory', label: '📜 Zgodovina vadb' },
+                { id: 'secStats',   label: '📊 Statistika' }
+            ]
+        },
+        ai: {
+            sections: ['secGemini', 'secHolisticCare'],
+            subs: [
+                { id: 'secGemini',       label: '🤖 Gemini Trener' },
+                { id: 'secHolisticCare', label: '🥗 Celostna oskrba' }
+            ]
+        },
+        profile:  { sections: ['secProfiles'], subs: [] }
+    };
+
+    function getNavGroupForSection(secId) {
+        for (const [grp, cfg] of Object.entries(NAV_GROUPS)) {
+            if (cfg.sections.includes(secId)) return grp;
+        }
+        return 'run';
+    }
+
+    function showAppToast(message, type = 'info', durationMs = 3400) {
+        const container = document.getElementById('appToastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `app-toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => el.remove(), 260);
+        }, durationMs);
+    }
+
+    function ensureChartsInitialized() {
+        if (!chartsInitialized && typeof Chart !== 'undefined') {
+            try {
+                initCharts();
+                chartsInitialized = true;
+            } catch (e) {
+                console.warn('Lazy initCharts:', e);
+            }
+        }
+    }
+
     function switchSectionById(secId) {
-        const btn = document.querySelector(`.selector-btn[data-section="${secId}"]`);
+        const grp = getNavGroupForSection(secId);
+        const btn = document.querySelector(`.selector-btn[data-group="${grp}"]`);
         switchSection(secId, btn ? { currentTarget: btn } : null);
     }
 
@@ -5836,12 +6207,25 @@
         document.querySelectorAll('.selector-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.section-view').forEach(view => view.classList.remove('active'));
 
-        if (evt && evt.currentTarget) {
-            evt.currentTarget.classList.add('active');
-        } else {
-            const btn = document.querySelector(`.selector-btn[data-section="${secId}"]`);
-            if (btn) btn.classList.add('active');
+        const grp = getNavGroupForSection(secId);
+        const grpBtn = document.querySelector(`.selector-btn[data-group="${grp}"]`);
+        if (grpBtn) grpBtn.classList.add('active');
+        else if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+
+        const subBar = document.getElementById('appSubNavBar');
+        const subs = NAV_GROUPS[grp]?.subs || [];
+        if (subBar) {
+            if (subs.length > 0) {
+                subBar.style.display = 'flex';
+                subBar.innerHTML = subs.map(s =>
+                    `<button type="button" class="sub-nav-btn ${s.id === secId ? 'active' : ''}" onclick="switchSection('${s.id}')">${s.label}</button>`
+                ).join('');
+            } else {
+                subBar.style.display = 'none';
+                subBar.innerHTML = '';
+            }
         }
+
         const section = document.getElementById(secId);
         if (section) section.classList.add('active');
 
@@ -6213,19 +6597,25 @@
         refreshHomeDashboard();
         updateLiveMusicBarVisibility();
         initManualWorkoutForm();
-        await fetchIntervalPrograms();
-        await syncWorkoutsBidirectional(false);
-        await renderHistoryTable();
-        loadStats();
         loadGeminiCoachNoteUi();
         refreshHrZoneLabels();
         updateHrHudUi(currentHr);
-        await syncGeminiHealth(name);
-        renderHolisticCareDashboard();
-        await loadSavedYouTubeVideos();
-        await loadSavedYouTubeAudio();
         updateLiveKpaCard();
         syncWeightLossCalcToProfile();
+        renderHolisticCareDashboard();
+
+        // Paralelna sinhronizacija v ozadju (namesto 8 zaporednih await klicev)
+        await Promise.allSettled([
+            fetchIntervalPrograms(),
+            syncWorkoutsBidirectional(false).then(async () => {
+                await renderHistoryTable();
+                loadStats();
+                refreshHomeDashboard();
+            }),
+            syncGeminiHealth(name).then(() => renderHolisticCareDashboard()),
+            loadSavedYouTubeVideos(),
+            loadSavedYouTubeAudio()
+        ]);
     }
 
     // 1. Dinamični izračun priporočenega tlaka glede na težo in profil (SAMO PO 10 kPa)
@@ -6528,7 +6918,10 @@
 
         if (supabaseClient) {
             try {
-                const { data } = await supabaseClient.from('routes').select('*');
+                const { data } = await supabaseClient
+                    .from('routes')
+                    .select('id,name,video_url')
+                    .or('name.like.AUDIO::%,name.like.[AUDIO]%');
                 if (data && data.length > 0) {
                     audioTracks = data
                         .map(item => {
@@ -7084,10 +7477,101 @@
     let cachedVideosList = null;
     let cachedAudioList = null;
 
+    function updateWizardBleStatusUi() {
+        const tmEl = document.getElementById('wizBleTreadmillState');
+        const hrEl = document.getElementById('wizBleHrState');
+        if (tmEl) {
+            const ok = typeof isTreadmillConnected === 'function' && isTreadmillConnected();
+            tmEl.textContent = ok ? 'Povezana ✅' : 'Ni povezana';
+            tmEl.style.color = ok ? '#6ee7b7' : '#fca5a5';
+        }
+        if (hrEl) {
+            const ok = !!hrDeviceConnected || (currentHr > 0);
+            hrEl.textContent = ok ? `Povezana (${currentHr || '--'} BPM)` : 'Ni povezana';
+            hrEl.style.color = ok ? '#6ee7b7' : '#94a3b8';
+        }
+    }
+
+    function getLastRunPresetKey(user = currentUser) {
+        return `ble_last_run_preset_v1_${user || 'default'}`;
+    }
+
+    function saveLastRunPreset() {
+        try {
+            const preset = {
+                mode: document.querySelector('input[name="wizProgramType"]:checked')?.value || 'manual',
+                progChoice: document.getElementById('wizProgramSelect')?.value || '12-3-30',
+                useVideo: !!document.getElementById('wizUseVideo')?.checked,
+                videoUrl: document.getElementById('wizVideoSelect')?.value || 'none',
+                useHud: document.getElementById('wizUseFullscreenHud')?.checked !== false,
+                audioUrl: document.getElementById('wizAudioSelect')?.value || 'none'
+            };
+            localStorage.setItem(getLastRunPresetKey(), JSON.stringify(preset));
+        } catch (_) {}
+    }
+
+    async function quickStartWorkout() {
+        ensureChartsInitialized();
+        const preset = readJsonStorage(getLastRunPresetKey(), null);
+        if (preset) {
+            const radio = document.querySelector(`input[name="wizProgramType"][value="${preset.mode || 'manual'}"]`);
+            if (radio) {
+                radio.checked = true;
+                toggleWizardProgramSelect(preset.mode === 'program');
+            }
+            const progSel = document.getElementById('wizProgramSelect');
+            if (progSel && preset.progChoice) progSel.value = preset.progChoice;
+            const useVid = document.getElementById('wizUseVideo');
+            if (useVid) {
+                useVid.checked = !!preset.useVideo;
+                toggleWizardVideoSelect(!!preset.useVideo);
+            }
+            const vidSel = document.getElementById('wizVideoSelect');
+            if (vidSel && preset.videoUrl) vidSel.value = preset.videoUrl;
+            const hudChk = document.getElementById('wizUseFullscreenHud');
+            if (hudChk) hudChk.checked = preset.useHud !== false;
+            const audSel = document.getElementById('wizAudioSelect');
+            if (audSel && preset.audioUrl) audSel.value = preset.audioUrl;
+        } else {
+            const radio = document.querySelector('input[name="wizProgramType"][value="manual"]');
+            if (radio) {
+                radio.checked = true;
+                toggleWizardProgramSelect(false);
+            }
+            const hudChk = document.getElementById('wizUseFullscreenHud');
+            if (hudChk) hudChk.checked = true;
+        }
+        await executeStartWorkoutWizard();
+    }
+
+    async function adjustLiveSpeed(delta) {
+        const base = getEffectiveSpeedKmh() || lastTargetSpeed || 4.0;
+        const next = Math.round(Math.max(1.0, Math.min(18.0, base + delta)) * 10) / 10;
+        lastTargetSpeed = next;
+        if (isTreadmillControllable()) {
+            await applyTreadmillTargets(next, currentIncline, { start: false });
+        }
+        updateUI();
+        showAppToast(`⚡ Hitrost: ${next.toFixed(1)} km/h`, 'info', 1800);
+    }
+
+    async function adjustLiveIncline(delta) {
+        const base = Number(currentIncline || lastTargetIncline || 0);
+        const next = Math.round(Math.max(0, Math.min(maxInclineLimit, base + delta)) * 10) / 10;
+        lastTargetIncline = next;
+        if (isTreadmillControllable()) {
+            await setTreadmillIncline(next);
+        }
+        currentIncline = next;
+        updateUI();
+        showAppToast(`⛰️ Naklon: ${next.toFixed(1)} %`, 'info', 1800);
+    }
+
     async function openStartWorkoutWizard() {
         // 1. Nemudoma posodobi podatke in takoj prikaži modal, brez čakanja na omrežne klice
         realWeightKg = Number(userProfiles[currentUser]?.weightKg) || realWeightKg;
         updateWizardKpaUi();
+        updateWizardBleStatusUi();
         document.getElementById('startWorkoutWizardModal').style.display = 'flex';
 
         // 2. Takoj napolni možnosti programov iz lokalne shrambe
@@ -7132,10 +7616,11 @@
         if (!select) return;
         const currentVal = select.value;
         const local = cachedVideosList || readJsonStorage('my_saved_yt_videos', []);
-        select.innerHTML = '<option value="none">❌ Izberi video progo…</option>';
+        const opts = ['<option value="none">❌ Izberi video progo…</option>'];
         local.forEach(item => {
-            select.innerHTML += `<option value="${item.video_url}">🎬 ${item.name}</option>`;
+            opts.push(`<option value="${escapeHtmlLite(item.video_url)}">🎬 ${escapeHtmlLite(item.name)}</option>`);
         });
+        select.innerHTML = opts.join('');
         if (currentVal && [...select.options].some(o => o.value === currentVal)) {
             select.value = currentVal;
         }
@@ -7152,10 +7637,11 @@
             const sharedLocal = readJsonStorage('my_playlist_shared_v1', []);
             localTracks = [...userLocal, ...sharedLocal];
         }
-        select.innerHTML = '<option value="none">🔇 Brez avdio glasbe</option>';
+        const opts = ['<option value="none">🔇 Brez avdio glasbe</option>'];
         localTracks.forEach(item => {
-            select.innerHTML += `<option value="${item.audio_url}">🎵 ${item.name}</option>`;
+            opts.push(`<option value="${escapeHtmlLite(item.audio_url)}">🎵 ${escapeHtmlLite(item.name)}</option>`);
         });
+        select.innerHTML = opts.join('');
         if (currentVal && [...select.options].some(o => o.value === currentVal)) {
             select.value = currentVal;
         }
@@ -7388,6 +7874,10 @@
     }
 
     function openFullscreenHud({ withVideo = false } = {}) {
+        ensureChartsInitialized();
+        if (hrLiveChart) {
+            try { hrLiveChart.update('none'); } catch (_) {}
+        }
         const overlay = document.getElementById('fullscreenHudOverlay');
         if (!overlay) return;
 
@@ -7540,11 +8030,13 @@
     }
 
     async function executeStartWorkoutWizard() {
+        saveLastRunPreset();
+        ensureChartsInitialized();
         closeWizardModal();
 
         const connected = await ensureTreadmillConnected();
         if (!connected) {
-            alert("⚠️ Steza še ni povezana. Tek se ne more zagnati.");
+            showAppToast('⚠️ Steza še ni povezana. Poveži stezo za zagon teka.', 'warn', 4200);
             return;
         }
 
@@ -10663,7 +11155,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         if (autoStart) {
             startCustomProgram();
         } else if (!silent) {
-            alert(`Program '${pname}' (Naklon 12%, hitrost 4.8 km/h, 30 min) je naložen. Klikni ZAŽENI PROGRAM.`);
+            showAppToast(`✅ Program '${pname}' (12%, 4.8 km/h, 30 min) je naložen.`, 'success');
         }
     }
 
@@ -11168,7 +11660,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             startCustomProgram();
         } else if (!silent) {
             const { minBpm, maxBpm } = getZone2TargetBpmRange();
-            alert(`Program '${pname}' je naložen (naklon 1.5%, začetna hitrost ${steadySpeed} km/h).\n\n💓 Avto-HR cilj: 60–70% Max HR (${minBpm}–${maxBpm} BPM)\n⚡ Omejitve hitrosti: ${bounds.min.toFixed(1)}–${bounds.max.toFixed(1)} km/h`);
+            showAppToast(`💓 '${pname}' naložen · Avto-HR ${minBpm}–${maxBpm} BPM (${bounds.min.toFixed(1)}–${bounds.max.toFixed(1)} km/h).`, 'success', 4200);
         }
     }
 
@@ -11576,7 +12068,15 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         let videos = [];
         if (supabaseClient) {
             try {
-                const { data } = await supabaseClient.from('routes').select('*');
+                const { data } = await supabaseClient
+                    .from('routes')
+                    .select('id,name,video_url')
+                    .not('name', 'like', 'AUDIO::%')
+                    .not('name', 'like', '[AUDIO]%')
+                    .not('name', 'like', 'WORKOUT_IMG::%')
+                    .not('name', 'like', 'PROFILE_META::%')
+                    .not('name', 'like', 'GEMINI_HEALTH::%')
+                    .not('name', 'like', 'SLEEP_LOGS::%');
                 if (data && data.length > 0) {
                     // Izključi avdio zapise in GPX-only proge brez video URL-ja
                     videos = data.filter(item =>
@@ -13075,7 +13575,15 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         if (!supabaseClient) return;
 
         try {
-            const { data, error } = await supabaseClient.from('routes').select('*');
+            const { data, error } = await supabaseClient
+                .from('routes')
+                .select('id,name,video_url,gpx_data')
+                .not('name', 'like', 'AUDIO::%')
+                .not('name', 'like', '[AUDIO]%')
+                .not('name', 'like', 'WORKOUT_IMG::%')
+                .not('name', 'like', 'PROFILE_META::%')
+                .not('name', 'like', 'GEMINI_HEALTH::%')
+                .not('name', 'like', 'SLEEP_LOGS::%');
             if (data && data.length > 0) {
                 // V GPX dropdownu pokaži video + GPX proge (brez čistih avdio zapisov)
                 const routeData = data.filter(r =>
@@ -13089,11 +13597,14 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                     !(r.video_url && String(r.video_url).trim().startsWith('{'))
                 );
                 const select = document.getElementById('supabaseRouteSelect');
-                select.innerHTML = '<option value="">-- Izberi progo iz Supabase baze --</option>';
-                routeData.forEach((r) => {
-                    const kind = r.gpx_data ? '🗺️ ' : (r.video_url ? '🎬 ' : '');
-                    select.innerHTML += `<option value="${r.id}">${kind}${r.name}</option>`;
-                });
+                if (select) {
+                    const opts = ['<option value="">-- Izberi progo iz Supabase baze --</option>'];
+                    routeData.forEach((r) => {
+                        const kind = r.gpx_data ? '🗺️ ' : (r.video_url ? '🎬 ' : '');
+                        opts.push(`<option value="${escapeHtmlLite(r.id)}">${kind}${escapeHtmlLite(r.name)}</option>`);
+                    });
+                    select.innerHTML = opts.join('');
+                }
                 window.supabaseRoutesData = data;
             }
         } catch (e) {
@@ -14139,8 +14650,11 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         }
     }
 
+    let lastHrChartPushSec = -10;
+
     function updateLiveChart(t, speed, incline, hr) {
-        const label = `${Math.floor(Number(t) || 0)}s`;
+        const secNum = Math.floor(Number(t) || 0);
+        const label = `${secNum}s`;
         if (liveChart) {
             liveChart.data.labels.push(label);
             liveChart.data.datasets[0].data.push(speed);
@@ -14150,18 +14664,22 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 liveChart.data.datasets[0].data.shift();
                 liveChart.data.datasets[1].data.shift();
             }
-            liveChart.update('none');
+            const liveCanvas = document.getElementById('liveChart');
+            if (liveCanvas && liveCanvas.offsetParent !== null) {
+                liveChart.update('none');
+            }
         }
 
-        if (hrLiveChart) {
+        // HR graf vzorčimo na 5 s (60 min = le 720 točk) in rišemo samo ko je HUD viden
+        if (hrLiveChart && (secNum === 0 || secNum - lastHrChartPushSec >= 5 || hrSeriesLabels.length === 0)) {
+            lastHrChartPushSec = secNum;
             const maxHr = getProfileMaxHr();
             const hrVal = (Number(hr) > 0) ? Number(hr) : null;
             hrSeriesLabels.push(label);
             hrSeriesValues.push(hrVal);
             hrSeriesMaxLine.push(maxHr);
 
-            // Celoten trening (do ~45 min pri 1 Hz); potem proredi
-            const maxPoints = 2700;
+            const maxPoints = 720;
             if (hrSeriesLabels.length > maxPoints) {
                 hrSeriesLabels.shift();
                 hrSeriesValues.shift();
@@ -14172,7 +14690,10 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             hrLiveChart.data.datasets[0].data = hrSeriesValues;
             hrLiveChart.data.datasets[1].data = hrSeriesMaxLine;
             hrLiveChart.options.scales.y.max = Math.ceil(maxHr / 10) * 10 + 10;
-            hrLiveChart.update('none');
+            const hudOverlay = document.getElementById('fullscreenHudOverlay');
+            if (hudOverlay && hudOverlay.classList.contains('active')) {
+                hrLiveChart.update('none');
+            }
         }
         updateHrHudUi(hr);
     }
@@ -15523,7 +16044,8 @@ Uporabi null, če vrednosti ni.`;
         }
 
         window.cachedHistoryItems = window.cachedHistoryItems || {};
-        tbody.innerHTML = '';
+        const rowsHtml = [];
+        const pendingImages = [];
         for (const item of validHistory) {
             const key = String(item.id || item.supabase_id);
             window.cachedHistoryItems[key] = item;
@@ -15545,7 +16067,7 @@ Uporabi null, če vrednosti ni.`;
             const noteHtml = meta.notes ? `<div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtmlLite(meta.notes)}</div>` : '';
             const keyAttr = encodeJsAttr(key);
             const idAttr = encodeJsAttr(String(item.id ?? ''));
-            tbody.innerHTML += `
+            rowsHtml.push(`
                 <tr>
                     <td>${escapeHtmlLite(dateStr)}${noteHtml}</td>
                     <td>${sourceLabel}</td>
@@ -15561,20 +16083,24 @@ Uporabi null, če vrednosti ni.`;
                         <button class="btn btn-danger" style="padding: 0.25rem 0.45rem; font-size: 0.75rem;" onclick="deleteHistoryItem(decodeURIComponent('${idAttr}'))" title="Izbriši">🗑️</button>
                     </td>
                 </tr>
-            `;
+            `);
 
             if (meta.imageRef) {
-                fetchWorkoutScreenshot(meta.imageRef).then(url => {
-                    const cell = document.getElementById(rowId);
-                    if (!cell) return;
-                    const src = safeImageDataUrl(url);
-                    if (src) {
-                        cell.innerHTML = `<img src="${escapeHtmlLite(src)}" alt="" style="height:44px;width:44px;object-fit:cover;border-radius:0.35rem;cursor:pointer;border:1px solid var(--card-border);" onclick="window.open(this.src,'_blank')">`;
-                    } else {
-                        cell.textContent = '—';
-                    }
-                });
+                pendingImages.push({ imageRef: meta.imageRef, rowId });
             }
+        }
+        tbody.innerHTML = rowsHtml.join('');
+        for (const { imageRef, rowId } of pendingImages) {
+            fetchWorkoutScreenshot(imageRef).then(url => {
+                const cell = document.getElementById(rowId);
+                if (!cell) return;
+                const src = safeImageDataUrl(url);
+                if (src) {
+                    cell.innerHTML = `<img src="${escapeHtmlLite(src)}" alt="" style="height:44px;width:44px;object-fit:cover;border-radius:0.35rem;cursor:pointer;border:1px solid var(--card-border);" onclick="window.open(this.src,'_blank')">`;
+                } else {
+                    cell.textContent = '—';
+                }
+            });
         }
         if (typeof renderWeightLossWeeklyCalendar === 'function') {
             renderWeightLossWeeklyCalendar();
