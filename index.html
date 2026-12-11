@@ -5504,7 +5504,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=79')
+            navigator.serviceWorker.register('./sw.js?v=80')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5561,7 +5561,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v79';
+    const APP_BUILD = 'v80';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -6240,6 +6240,13 @@ textarea:focus {
     let currentIncline = 0.0;
     let currentHr = 0;
     let currentDistance = 0.0;
+    // v80: steza šteje razdaljo kumulativno (čez več treningov/oseb) → aplikacija šteje od izhodišča seje
+    let deviceDistanceKm = null;        // zadnja surova razdalja s steze
+    let deviceDistanceAtMs = 0;
+    let sessionDeviceBaselineKm = null; // surova razdalja ob začetku seje
+    let sessionBaselinePending = false;
+    let treadmillElapsedSec = null;     // čas s steze (FTMS/FitShow), če ga pošilja
+    let sessionElapsedBaselineSec = null;
     let totalCalories = 0.0;
     let deviceReportsDistance = false;
     let lastWorkoutTickMs = null;
@@ -13605,14 +13612,14 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 const sub = payload[1];
                 if (sub === 0x00 || sub === 0x01) {
                     const body = payload.slice(2);
+                    if (body.length >= 2) noteTreadmillElapsed(body[0] | (body[1] << 8));
                     if (body.length >= 4) {
                         const distRaw = body[2] | (body[3] << 8);
                         const as001 = distRaw * 0.001;
                         const as01 = distRaw * 0.01;
                         const distKm = as001 < 50 ? as001 : as01;
                         if (distKm >= 0 && distKm < 100) {
-                            deviceReportsDistance = true;
-                            currentDistance = distKm;
+                            noteDeviceDistance(distKm);
                             lastBleUpdateMs = Date.now();
                             updateUI();
                         }
@@ -13628,6 +13635,9 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
                 const speed = (payload[2] || 0) / 10.0;
                 const incline = payload.length > 3 ? (payload[3] || 0) : currentIncline;
+                if (payload.length >= 6) {
+                    noteTreadmillElapsed(payload[4] | (payload[5] << 8));
+                }
                 let distKm = null;
                 if (payload.length >= 8) {
                     const distRaw = payload[6] | (payload[7] << 8);
@@ -13645,8 +13655,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                     lastBleUpdateMs = Date.now();
                 }
                 if (distKm != null && distKm >= 0 && distKm < 100) {
-                    deviceReportsDistance = true;
-                    currentDistance = distKm;
+                    noteDeviceDistance(distKm);
                 }
 
                 // Seja je "živa" šele ko res teče — NE med 3-2-1 (state 2)
@@ -13740,11 +13749,49 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         }
     }
 
+    /** Nova surova razdalja s steze: pretvori v razdaljo OD ZAČETKA seje (delta od izhodišča). */
+    function noteDeviceDistance(km) {
+        const v = Number(km);
+        if (!(v >= 0)) return;
+        deviceDistanceKm = v;
+        deviceDistanceAtMs = Date.now();
+        deviceReportsDistance = true;
+        if (sessionBaselinePending) {
+            sessionDeviceBaselineKm = v;
+            sessionBaselinePending = false;
+            currentDistance = 0;
+            return;
+        }
+        if (v + 0.005 < sessionDeviceBaselineKm) {
+            // steza se je sama ponastavila na 0 → novo izhodišče
+            sessionDeviceBaselineKm = 0;
+        }
+        currentDistance = sessionDeviceBaselineKm == null ? v : Math.max(0, v - sessionDeviceBaselineKm);
+    }
+
+    function noteTreadmillElapsed(sec) {
+        const v = Number(sec);
+        if (v >= 0 && v < 65535) treadmillElapsedSec = v;
+    }
+
+    /** Ob začetku seje: izhodišče = zadnja znana razdalja steze (če je sveža), sicer prvi naslednji paket. */
+    function beginSessionDistanceBaseline() {
+        currentDistance = 0;
+        const fresh = deviceDistanceKm != null && (Date.now() - deviceDistanceAtMs) < 15000;
+        if (fresh) {
+            sessionDeviceBaselineKm = deviceDistanceKm;
+            sessionBaselinePending = false;
+        } else {
+            sessionDeviceBaselineKm = null;
+            sessionBaselinePending = true;
+        }
+        sessionElapsedBaselineSec = treadmillElapsedSec;
+    }
+
     function startWorkoutMetricsTracking(resetDistance = true) {
         if (resetDistance) {
-            currentDistance = 0.0;
+            beginSessionDistanceBaseline();
             totalCalories = 0.0;
-            deviceReportsDistance = false;
             workoutLog = [];
             zeroSpeedStreak = 0;
             zoneTimes = { ogrevanje: 0, fatburn: 0, aerobno: 0, anaerobno: 0, ekstremno: 0 };
@@ -14156,6 +14203,12 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 await ftmsControlCommand(new Uint8Array([0x08, 0x01]));
                 try { await setTreadmillSpeed(0); } catch (_) {}
                 try { await setTreadmillIncline(0); } catch (_) {}
+                // FTMS Reset (0x01): nekatere steze s tem ponastavijo števce; če ga ne podpirajo, ga zavrnejo (brez škode)
+                try {
+                    await ftmsControlCommand(new Uint8Array([0x00]));
+                    const r = await ftmsControlCommand(new Uint8Array([0x01]));
+                    console.log('FTMS Reset 0x01 rezultat:', r);
+                } catch (_) {}
             } else if (treadmillProtocol === 'fitshow' && fitshowWriteChar) {
                 const alreadyStopped = fitshowDeviceState === 0x01 || fitshowDeviceState === 0x04 || fitshowDeviceState === 0x0A;
                 if (force && !alreadyStopped) {
@@ -14363,8 +14416,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             lastBleUpdateMs = Date.now();
         }
         if (parsed.distanceM != null && parsed.distanceM >= 0 && parsed.distanceM < 200000) {
-            deviceReportsDistance = true;
-            currentDistance = parsed.distanceM / 1000;
+            noteDeviceDistance(parsed.distanceM / 1000);
         }
         if (parsed.inclinePct != null && parsed.inclinePct >= -10 && parsed.inclinePct <= 40) {
             currentIncline = parsed.inclinePct;
@@ -14373,7 +14425,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         if (parsed.heartRate > 0 && parsed.heartRate < 240 && !hrChar) {
             currentHr = parsed.heartRate;
         }
-        if (parsed.elapsedSec != null) lastFtmsElapsedSec = parsed.elapsedSec;
+        if (parsed.elapsedSec != null) { lastFtmsElapsedSec = parsed.elapsedSec; noteTreadmillElapsed(parsed.elapsedSec); }
         onTreadmillLiveTelemetry();
         updateUI();
         updateTreadmillListenStatus();
@@ -16737,6 +16789,16 @@ Uporabi null, če vrednosti ni.`;
         }
     }
 
+    const MIN_SAVED_WORKOUT_SEC = 30;
+
+    /** Shrani, če je trajanje >= 30 s ali je bila pretečena razdalja (>= 0.02 km) ali porabljene kalorije. */
+    function shouldSaveWorkoutToHistory(durationSec, distKm, cals) {
+        const d = Number(durationSec) || 0;
+        const km = Number(distKm) || 0;
+        const kc = Number(cals) || 0;
+        return d >= MIN_SAVED_WORKOUT_SEC || km >= 0.02 || kc >= 1;
+    }
+
     async function saveWorkoutToHistory(snapshot = {}) {
         const sessionStart = snapshot.sessionStartTime !== undefined ? snapshot.sessionStartTime : startTime;
         const log = (snapshot.sessionWorkoutLog && snapshot.sessionWorkoutLog.length) ? snapshot.sessionWorkoutLog : workoutLog;
@@ -16748,9 +16810,10 @@ Uporabi null, če vrednosti ni.`;
             durationSec = Math.round(parseFloat(log[log.length - 1].time || 0));
         }
 
-        // Če je bila vadba le ponesrečen klik (< 5s trajanja in brez razdalje ter kalorij), je ne shranjuj
-        if (durationSec < 5 && distKm < 0.02 && cals < 1) {
-            console.log("Vadba prekratka (< 5s, 0 km, 0 kcal) — shranjevanje preskočeno.");
+        // Preskoči samo ponesrečen zagon: < 30 s IN brez razdalje IN brez kalorij. Kratki treningi (>= 30 s) se shranijo.
+        if (!shouldSaveWorkoutToHistory(durationSec, distKm, cals)) {
+            console.log("Vadba prekratka (< 30 s, 0 km, 0 kcal) — shranjevanje preskočeno.");
+            try { showAppToast('ℹ️ Zelo kratek zagon (< 30 s, brez razdalje) ni shranjen v zgodovino.', 'info', 3500); } catch (_) {}
             return;
         }
 
