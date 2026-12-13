@@ -5504,7 +5504,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=80')
+            navigator.serviceWorker.register('./sw.js?v=81')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5561,7 +5561,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v80';
+    const APP_BUILD = 'v81';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -5590,6 +5590,69 @@ textarea:focus {
         }
     }
 
+    // v81: seja ostane trajno shranjena v localStorage (ključ sb-<projekt>-auth-token)
+    const AUTH_STORAGE_KEY_RE = /^sb-.+-auth-token$/;
+
+    function readStoredAuthSession() {
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (!k || !AUTH_STORAGE_KEY_RE.test(k)) continue;
+                let v = null;
+                try { v = JSON.parse(localStorage.getItem(k)); } catch (_) { v = null; }
+                if (v && typeof v === 'object' && v.refresh_token) return v;
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    function hasStoredAuthSession() {
+        return !!readStoredAuthSession();
+    }
+
+    // v81: napako iz e-poštne povezave (npr. potekel/že uporabljen magic link ali potrditev:
+    // #error=access_denied&error_code=otp_expired) odstranimo iz naslova pred zagonom, da ne moti obnove shranjene prijave.
+    function clearAuthErrorFromUrl() {
+        try {
+            const hash = String(window.location.hash || '').replace(/^#/, '');
+            const hp = new URLSearchParams(hash);
+            const sp = new URLSearchParams(window.location.search);
+            const hashErr = !!(hash && (hp.has('error') || hp.has('error_code') || hp.has('error_description')) && !hp.has('access_token'));
+            const searchErr = !!((sp.has('error') || sp.has('error_code') || sp.has('error_description')) && !sp.has('code'));
+            if (!hashErr && !searchErr) return false;
+            if (searchErr) { sp.delete('error'); sp.delete('error_code'); sp.delete('error_description'); }
+            const q = sp.toString();
+            const newUrl = window.location.pathname + (q ? '?' + q : '') + (hashErr ? '' : window.location.hash);
+            window.history.replaceState(window.history.state, '', newUrl);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    // v81: knjižnica supabase-js se naloži s CDN; če ob zagonu ni na voljo, poskusimo znova
+    function loadSupabaseLibrary(timeoutMs = 8000) {
+        const lib = window.supabase || window.Supabase;
+        if (lib && typeof lib.createClient === 'function') return Promise.resolve(true);
+        return new Promise((resolve) => {
+            let done = false;
+            const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+            const check = () => { const l = window.supabase || window.Supabase; if (l && typeof l.createClient === 'function') finish(true); };
+            const add = (src, onFail) => {
+                try {
+                    const sc = document.createElement('script');
+                    sc.src = src;
+                    sc.onload = check;
+                    sc.onerror = onFail;
+                    document.head.appendChild(sc);
+                } catch (_) { onFail(); }
+            };
+            add('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', () => add('https://unpkg.com/@supabase/supabase-js@2', () => finish(false)));
+            const poll = setInterval(() => { check(); if (done) clearInterval(poll); }, 200);
+            setTimeout(() => { clearInterval(poll); check(); finish(false); }, timeoutMs);
+        });
+    }
+
     function initSupabase() {
         const txtEl = document.getElementById('textSupabase');
         const dotEl = document.getElementById('dotSupabase');
@@ -5601,7 +5664,8 @@ textarea:focus {
                     auth: {
                         persistSession: true,
                         autoRefreshToken: true,
-                        detectSessionInUrl: true
+                        detectSessionInUrl: true,
+                        storage: window.localStorage
                     }
                 });
                 if (txtEl) txtEl.textContent = 'Povezan';
@@ -5945,7 +6009,8 @@ textarea:focus {
     async function handleAuthSignOut() {
         if (!confirm('Se res želiš odjaviti iz računa?')) return;
         try {
-            if (supabaseClient) await supabaseClient.auth.signOut();
+            // v81: odjava samo na tej napravi; privzeti scope 'global' bi odjavil tudi druge naprave z istim računom
+            if (supabaseClient) await supabaseClient.auth.signOut({ scope: 'local' });
         } catch (e) {
             console.warn('Sign out error:', e);
         }
@@ -6353,6 +6418,10 @@ textarea:focus {
         checkPwaInstalledState();
         setupAppLifecycleGuards();
         setupOrientationHandling();
+        clearAuthErrorFromUrl();
+        if (!(window.supabase || window.Supabase)) {
+            await loadSupabaseLibrary();
+        }
         initSupabase();
         setupAuthFormValidation();
 
@@ -6389,8 +6458,31 @@ textarea:focus {
         });
 
         try {
-            const { data: { session }, error } = await supabaseClient.auth.getSession();
+            let { data: { session }, error } = await supabaseClient.auth.getSession();
             if (error) console.warn('Auth getSession error:', error);
+            // v81: seja ni vrnjena, shranjena prijava pa obstaja (napaka v URL-ju ali začasen izpad
+            // omrežja ob osvežitvi žetona) → poskusi osvežiti sejo, preden pokažemo prijavo
+            if (!session?.user && !authRecoveryMode && hasStoredAuthSession()) {
+                try {
+                    const refreshed = await supabaseClient.auth.refreshSession();
+                    if (refreshed?.data?.session?.user) session = refreshed.data.session;
+                } catch (e) {
+                    console.warn('Auth refreshSession retry:', e);
+                }
+                if (!session?.user) {
+                    try {
+                        const again = await supabaseClient.auth.getSession();
+                        if (again?.data?.session?.user) session = again.data.session;
+                    } catch (_) {}
+                }
+                if (!session?.user && hasStoredAuthSession()) {
+                    const stored = readStoredAuthSession();
+                    // Brez povezave shrani prijavo ostane; uporabnika spustimo v aplikacijo
+                    if (stored?.user?.id && typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        session = stored;
+                    }
+                }
+            }
             if (session?.user && !authRecoveryMode) {
                 await enterAuthenticatedApp(session.user);
             } else if (!authRecoveryMode) {
