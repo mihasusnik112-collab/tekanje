@@ -1955,6 +1955,56 @@
             transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
+        .wl-proto-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .wl-proto-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+        }
+
+        .wl-proto-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-size: 0.76rem;
+        }
+
+        .wl-proto-name {
+            font-weight: 800;
+        }
+
+        .wl-proto-count {
+            color: var(--text-muted);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .wl-proto-count strong {
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wl-month-block {
+            margin-top: 0.9rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .wl-month-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+            line-height: 1.4;
+            max-width: 42rem;
+        }
+
         .wl-cal-grid {
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -2072,6 +2122,14 @@
         body.female-theme .wl-calendar-wrap {
             background: rgba(255, 255, 255, 0.72);
             border-color: rgba(120, 113, 108, 0.18);
+        }
+
+        body.female-theme .wl-proto-count strong {
+            color: #1c1917;
+        }
+
+        body.female-theme .wl-month-block {
+            border-top-color: rgba(120, 113, 108, 0.18);
         }
 
         body.female-theme .wl-day-card {
@@ -5039,8 +5097,29 @@ textarea:focus {
                     <div class="wl-cal-progress-bar" aria-hidden="true">
                         <div class="wl-cal-progress-fill" id="wlCalProgressFill"></div>
                     </div>
+                    <div class="wl-proto-block" id="wlWeekProtoProgress" aria-label="Napredek posameznih vadb ta teden"></div>
                     <div class="wl-cal-grid" id="wlCalDaysGrid">
                         <!-- Dinamično generirani dnevi Pon–Ned -->
+                    </div>
+                    <div class="wl-month-block" id="weightLossMonthlyProgress">
+                        <div class="wl-cal-header">
+                            <div>
+                                <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                                    <span>📆 Mesečni napredek vadb</span>
+                                    <span id="wlCalMonthRange" style="font-size: 0.76rem; font-weight: 600; color: var(--accent-cyan);">Ta mesec</span>
+                                </div>
+                                <div class="wl-month-note" id="wlCalMonthNote">
+                                    Zahtevano število je tedenski načrt (izbira »Vadbe na teden«), razporejen na vsak dan tega koledarskega meseca. Posebnega mesečnega cilja aplikacija ne hrani.
+                                </div>
+                            </div>
+                            <div class="wl-cal-nav">
+                                <button type="button" class="wl-cal-nav-btn" onclick="shiftWeightLossCalendarMonth(-1)" title="Prejšnji mesec">◀</button>
+                                <button type="button" class="wl-cal-nav-btn" onclick="shiftWeightLossCalendarMonth(0)" title="Trenutni mesec">Ta mesec</button>
+                                <button type="button" class="wl-cal-nav-btn" onclick="shiftWeightLossCalendarMonth(1)" title="Naslednji mesec">▶</button>
+                            </div>
+                        </div>
+                        <div class="wl-proto-block" id="wlMonthProtoProgress" aria-label="Napredek posameznih vadb ta mesec"></div>
+                        <div id="wlMonthSummaryText" style="font-size: 0.76rem; color: var(--text-muted);"></div>
                     </div>
                 </div>
             </div>
@@ -5504,7 +5583,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=82')
+            navigator.serviceWorker.register('./sw.js?v=83')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5561,7 +5640,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v82';
+    const APP_BUILD = 'v83';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -12622,7 +12701,9 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     // 📅 TEDENSKI KOLEDAR VADB (12-3-30, Cona 2, HIIT, Počitek) + ZGODOVINA
     // ------------------------------------------------------------------------
     let wlCalendarWeekOffset = 0;
+    let wlCalendarMonthOffset = 0;
     let wlLastKcalByType = { '12-3-30': 350, zone2: 320, hiit: 340 };
+    const WL_PLAN_PROTOCOLS = ['12-3-30', 'zone2', 'hiit'];
 
     const WL_PROTOCOL_META = {
         '12-3-30': { label: '12-3-30', icon: '🏔️', sub: '30 min · 12% naklon', color: '#c084fc' },
@@ -12649,8 +12730,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         return `${y}-${m}-${d}`;
     }
 
-    function getMondayOfWeek(offsetWeeks = 0) {
-        const now = new Date();
+    function getMondayOfWeek(offsetWeeks = 0, now = new Date()) {
         const day = now.getDay(); // 0=Ned, 1=Pon ... 6=Sob
         const diffToMon = (day === 0 ? -6 : 1 - day) + (offsetWeeks * 7);
         const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
@@ -12658,20 +12738,135 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         return mon;
     }
 
+    function getCalendarMonthBounds(offsetMonths = 0, now = new Date()) {
+        const start = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+        end.setHours(0, 0, 0, 0);
+        return { start, end };
+    }
+
+    function countScheduledProtocols(schedule) {
+        const required = { '12-3-30': 0, zone2: 0, hiit: 0 };
+        for (const type of schedule || []) {
+            if (Object.prototype.hasOwnProperty.call(required, type)) required[type] += 1;
+        }
+        return required;
+    }
+
+    function weeklyProtocolRequirements(freq) {
+        return countScheduledProtocols(buildWeeklyScheduleForFrequency(freq));
+    }
+
+    function monthProtocolRequirements(year, monthIndex, freq) {
+        const schedule = buildWeeklyScheduleForFrequency(freq);
+        const required = { '12-3-30': 0, zone2: 0, hiit: 0 };
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const d = new Date(year, monthIndex, day);
+            const jsDay = d.getDay();
+            const idx = jsDay === 0 ? 6 : jsDay - 1;
+            const type = schedule[idx];
+            if (Object.prototype.hasOwnProperty.call(required, type)) required[type] += 1;
+        }
+        return required;
+    }
+
+    function isHistoryItemForProfile(item, userName) {
+        return (item?.user || item?.user_name) === userName;
+    }
+
+    function workoutHistoryDateKey(item) {
+        let dt = null;
+        if (item?.created_at) {
+            dt = new Date(item.created_at);
+        } else if (item?.date) {
+            const parsed = new Date(item.date);
+            if (!isNaN(parsed.getTime())) dt = parsed;
+        }
+        if (!dt || isNaN(dt.getTime())) return '';
+        return toLocalDateKey(dt);
+    }
+
+    function detectPlannedProtocolKey(item) {
+        const meta = parseWorkoutMeta(item?.gpx_name);
+        const notes = `${meta.notes || ''} ${item?.notes || ''}`.toLowerCase();
+        const hasIncline = item?.avg_incline !== undefined && item?.avg_incline !== null && item?.avg_incline !== '';
+        const avgInc = hasIncline ? Number(item.avg_incline) : Number(meta.avgIncline || 0);
+        if (notes.includes('12-3-30') || avgInc >= 10) return '12-3-30';
+        // Ime shranjenega programa je »Ciljni kardio v Coni 2«, zato »cona 2« samo po sebi ne zadostuje.
+        if (notes.includes('cona 2') || notes.includes('coni 2') || notes.includes('zone 2')) return 'zone2';
+        if (notes.includes('hiit') || notes.includes('šprint')) return 'hiit';
+        return '';
+    }
+
     function detectWorkoutProtocolLabel(item) {
-        const meta = parseWorkoutMeta(item.gpx_name);
-        const notes = `${meta.notes || ''} ${item.notes || ''}`.toLowerCase();
-        const avgInc = item.avg_incline !== undefined ? Number(item.avg_incline) : Number(meta.avgIncline || 0);
-        if (notes.includes('12-3-30') || avgInc >= 10) return '🏔️ 12-3-30';
-        if (notes.includes('cona 2') || notes.includes('zone 2')) return '💓 Cona 2';
-        if (notes.includes('hiit') || notes.includes('šprint')) return '⚡ HIIT';
+        const key = detectPlannedProtocolKey(item);
+        if (key && WL_PROTOCOL_META[key]) {
+            const proto = WL_PROTOCOL_META[key];
+            return `${proto.icon} ${proto.label}`;
+        }
+        const meta = parseWorkoutMeta(item?.gpx_name);
         if (meta.source === 'gpx') return '🗺️ GPX tek';
         return '🏃 Vadba';
+    }
+
+    function countProtocolCompletions(items, startKey, endKey) {
+        const done = { '12-3-30': 0, zone2: 0, hiit: 0 };
+        if (!startKey || !endKey) return done;
+        for (const item of items || []) {
+            const keyDate = workoutHistoryDateKey(item);
+            if (!keyDate || keyDate < startKey || keyDate > endKey) continue;
+            const proto = detectPlannedProtocolKey(item);
+            if (Object.prototype.hasOwnProperty.call(done, proto)) done[proto] += 1;
+        }
+        return done;
+    }
+
+    function protocolProgressRatio(done, required) {
+        const d = Math.max(0, Number(done) || 0);
+        const r = Math.max(0, Number(required) || 0);
+        if (r <= 0) return { done: d, required: 0, percent: 0, planned: false };
+        return {
+            done: d,
+            required: r,
+            percent: Math.min(100, Math.round((d / r) * 100)),
+            planned: true
+        };
+    }
+
+    function renderProtocolProgressRows(container, doneMap, requiredMap, periodPhrase) {
+        if (!container) return;
+        container.innerHTML = WL_PLAN_PROTOCOLS.map((type) => {
+            const proto = WL_PROTOCOL_META[type] || { label: type, icon: '🏃', color: '#94a3b8' };
+            const stat = protocolProgressRatio(doneMap?.[type], requiredMap?.[type]);
+            const nameHtml = `<span class="wl-proto-name" style="color:${proto.color}">${proto.icon} ${proto.label}</span>`;
+            if (!stat.planned) {
+                const extra = stat.done > 0
+                    ? `${stat.done}× opravljeno, ni v načrtu`
+                    : 'ni v načrtu';
+                return `<div class="wl-proto-row"><div class="wl-proto-head">${nameHtml}<span class="wl-proto-count">${extra}</span></div></div>`;
+            }
+            const aria = `${proto.label}: ${stat.done} od ${stat.required}, ${periodPhrase}`;
+            const now = Math.min(stat.done, stat.required);
+            return `<div class="wl-proto-row">
+                <div class="wl-proto-head">${nameHtml}<span class="wl-proto-count"><strong>${stat.done} / ${stat.required}</strong></span></div>
+                <div class="wl-cal-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${stat.required}" aria-valuenow="${now}" aria-label="${aria}">
+                    <div class="wl-cal-progress-fill" style="width:${stat.percent}%;background:${proto.color}"></div>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     function shiftWeightLossCalendarWeek(delta) {
         if (delta === 0) wlCalendarWeekOffset = 0;
         else wlCalendarWeekOffset += delta;
+        renderWeightLossWeeklyCalendar();
+    }
+
+    function shiftWeightLossCalendarMonth(delta) {
+        if (delta === 0) wlCalendarMonthOffset = 0;
+        else wlCalendarMonthOffset += delta;
         renderWeightLossWeeklyCalendar();
     }
 
@@ -12709,19 +12904,12 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
         const todayKey = toLocalDateKey(new Date());
 
-        // Zberi vse vadbe aktivnega uporabnika po lokalnem datumu (YYYY-MM-DD)
-        const userHistory = getLocalHistoryAll().filter(i => (i.user || i.user_name) === currentUser);
+        // Zberi vse vadbe aktivnega profila po lokalnem datumu (YYYY-MM-DD)
+        const userHistory = getLocalHistoryAll().filter(i => isHistoryItemForProfile(i, currentUser));
         const byDate = {};
         for (const item of userHistory) {
-            let dt = null;
-            if (item.created_at) {
-                dt = new Date(item.created_at);
-            } else if (item.date) {
-                const parsed = new Date(item.date);
-                if (!isNaN(parsed.getTime())) dt = parsed;
-            }
-            if (!dt || isNaN(dt.getTime())) continue;
-            const k = toLocalDateKey(dt);
+            const k = workoutHistoryDateKey(item);
+            if (!k) continue;
             if (!byDate[k]) byDate[k] = [];
             byDate[k].push(item);
         }
@@ -12809,6 +12997,46 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const sumEl = document.getElementById('wlCalSummaryText');
         if (sumEl) {
             sumEl.innerHTML = `<strong style="color:var(--accent-green);">${completedDaysCount} / ${plannedCount}</strong> opravljenih vadb (${pct}%) · Ta teden: <strong>${weekTotalMin} min</strong> · <strong>${Math.round(weekTotalKcal)} kcal</strong>`;
+        }
+
+        const weekStartKey = toLocalDateKey(mon);
+        const weekEndKey = toLocalDateKey(sun);
+        const weekRequired = countScheduledProtocols(schedule);
+        const weekDone = countProtocolCompletions(userHistory, weekStartKey, weekEndKey);
+        const weekPhrase = wlCalendarWeekOffset === 0 ? 'ta teden' : `${toLocalDateKey(mon)}–${toLocalDateKey(sun)}`;
+        renderProtocolProgressRows(document.getElementById('wlWeekProtoProgress'), weekDone, weekRequired, weekPhrase);
+
+        const monthBounds = getCalendarMonthBounds(wlCalendarMonthOffset);
+        const monthStartKey = toLocalDateKey(monthBounds.start);
+        const monthEndKey = toLocalDateKey(monthBounds.end);
+        const monthRequired = monthProtocolRequirements(monthBounds.start.getFullYear(), monthBounds.start.getMonth(), freq);
+        const monthDone = countProtocolCompletions(userHistory, monthStartKey, monthEndKey);
+        const monthTitle = monthBounds.start.toLocaleDateString('sl-SI', { month: 'long', year: 'numeric' });
+        const monthPhrase = wlCalendarMonthOffset === 0 ? 'ta mesec' : monthTitle;
+        renderProtocolProgressRows(document.getElementById('wlMonthProtoProgress'), monthDone, monthRequired, monthPhrase);
+
+        const monthRangeEl = document.getElementById('wlCalMonthRange');
+        if (monthRangeEl) {
+            const monthSuffix = wlCalendarMonthOffset === 0
+                ? ' (Ta mesec)'
+                : (wlCalendarMonthOffset === -1 ? ' (Prejšnji mesec)' : '');
+            monthRangeEl.textContent = `${monthTitle}${monthSuffix}`;
+        }
+
+        const monthSumEl = document.getElementById('wlMonthSummaryText');
+        if (monthSumEl) {
+            let monthDoneSum = 0;
+            let monthReqSum = 0;
+            for (const type of WL_PLAN_PROTOCOLS) {
+                const stat = protocolProgressRatio(monthDone[type], monthRequired[type]);
+                if (!stat.planned) continue;
+                monthDoneSum += stat.done;
+                monthReqSum += stat.required;
+            }
+            const monthPct = monthReqSum > 0 ? Math.min(100, Math.round((monthDoneSum / monthReqSum) * 100)) : 0;
+            monthSumEl.innerHTML = monthReqSum > 0
+                ? `<strong style="color:var(--accent-green);">${monthDoneSum} / ${monthReqSum}</strong> načrtovanih vadb (${monthPct}%)`
+                : 'V tem mesecu ni načrtovanih vadb.';
         }
 
         // Posodobi gumb za današnjo vadbo
