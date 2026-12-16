@@ -5583,7 +5583,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=81')
+            navigator.serviceWorker.register('./sw.js?v=83')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5640,7 +5640,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v81';
+    const APP_BUILD = 'v83';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -6414,6 +6414,14 @@ textarea:focus {
     let isYouTubeActive = false;
     let isVideoPlaying = false;
     let currentPlayingVideoUrl = '';
+    // v82: položaj ogleda video proge, ločeno za vsak profil (proge same so skupne)
+    let loadedRouteVideoId = '';
+    let videoResumeMemory = {};
+    let lastVideoResumeSaveMs = 0;
+    let videoPlaylistAdvancing = false;
+    let lastVideoAdvanceMs = 0;
+    let lastEndedVideoUrl = '';
+    let videoResumeFlushBound = false;
 
     let ytAudioPlayer = null;
     let isYouTubeAudioActive = false;
@@ -8000,6 +8008,7 @@ textarea:focus {
 
         userProfiles[newName] = prof;
         try { migrateRunSettingsKey(oldName, newName); } catch (_) {}
+        try { migrateVideoResumeKey(oldName, newName); } catch (_) {}
         currentUser = newName;
         updateWeightAndGravity(weight);
 
@@ -8188,9 +8197,14 @@ textarea:focus {
         const rm = [];
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && (k.startsWith('ble_run_settings_v1_') || k.startsWith('ble_last_run_preset_v1_'))) rm.push(k);
+            if (k && (k.startsWith('ble_run_settings_v1_') || k.startsWith('ble_last_run_preset_v1_') || k.startsWith('ble_video_resume_v1_'))) rm.push(k);
         }
         rm.forEach((k) => localStorage.removeItem(k));
+        try {
+            if (videoResumeMemory && typeof videoResumeMemory === 'object') {
+                Object.keys(videoResumeMemory).forEach((k) => { delete videoResumeMemory[k]; });
+            }
+        } catch (_) {}
     }
 
     function runSettingsToast(key, message) {
@@ -8629,7 +8643,7 @@ textarea:focus {
             if (workoutDisplayMode.hasVideo || workoutDisplayMode.video) {
                 const url = document.getElementById('youtubeUrlInput')?.value?.trim();
                 if (url && !isVideoPlaying) {
-                    try { loadYouTubeVideo(); } catch (_) {}
+                    try { loadYouTubeVideo({ mode: (isWorkoutActive || isProgramActive) ? 'workout' : 'explicit' }); } catch (_) {}
                 }
             } else {
                 const title = document.getElementById('hudTrackTitle');
@@ -8938,10 +8952,12 @@ textarea:focus {
         resetHrSeries();
         refreshHrZoneLabels();
 
-        // 1. Video (če obstaja veljaven URL, naloži video)
+        // 1. Video: isti posnetek nadaljuj od pavze; če se je končal, naslednji v seznamu prog
         if (hasValidVideoUrl) {
             document.getElementById('youtubeUrlInput').value = videoUrl;
-            try { loadYouTubeVideo(); } catch (_) {}
+            try { loadYouTubeVideo({ mode: 'workout' }); } catch (_) {}
+        } else if (useVideo) {
+            try { resumePausedHtml5RouteVideo(); } catch (_) {}
         } else if (!preferVideo) {
             parkVideoContainer();
         }
@@ -13205,13 +13221,17 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     function stopVideo() {
+        // Najprej shrani položaj, šele nato pavza — currentTime ostane, predvajanje se ne začne znova od 0.
+        try { rememberVideoPlaybackPosition(); } catch (_) {}
         isVideoPlaying = false;
-        currentPlayingVideoUrl = '';
         const localVideo = document.getElementById('routeVideo');
-        if (localVideo) localVideo.pause();
-        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-            ytPlayer.pauseVideo();
+        if (localVideo) {
+            try { localVideo.pause(); } catch (_) {}
         }
+        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            try { ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        currentPlayingVideoUrl = '';
         updateMediaPlayButtonsState();
         loadSavedYouTubeVideos();
     }
@@ -14827,7 +14847,9 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             const video = document.getElementById('routeVideo');
             video.style.display = 'block';
             video.src = route.video_url;
-            video.play();
+            primeHtml5Resume(video, route.video_url);
+            const routePlay = video.play();
+            if (routePlay && typeof routePlay.catch === 'function') routePlay.catch(() => {});
             isVideoPlaying = true;
             currentPlayingVideoUrl = route.video_url;
             updateMediaPlayButtonsState();
@@ -15536,30 +15558,362 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         stopWorkout('manual_program');
     }
 
-    function loadYouTubeVideo() {
-        const url = document.getElementById('youtubeUrlInput').value.trim();
-        if (!url) return alert("Vnesite veljaven YouTube URL.");
+    function getVideoResumeKey(user = currentUser) {
+        return `ble_video_resume_v1_${user || 'default'}`;
+    }
 
-        const videoId = extractYouTubeId(url);
-        if (!videoId) return alert("Neveljavna YouTube povezava.");
+    function sanitizeVideoResume(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const url = typeof raw.url === 'string' ? raw.url.trim().slice(0, 600) : '';
+        if (!url) return null;
+        const seconds = Number(raw.seconds);
+        return {
+            v: 1,
+            url,
+            seconds: Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 60 * 60 * 12) : 0,
+            ended: !!raw.ended,
+            at: Number(raw.at) || 0
+        };
+    }
 
-        document.getElementById('routeVideo').style.display = 'none';
-        document.getElementById('youtubePlayerContainer').style.display = 'block';
-        isYouTubeActive = true;
-        isVideoPlaying = true;
-        currentPlayingVideoUrl = url;
+    function sameVideoRef(a, b) {
+        const left = String(a || '').trim();
+        const right = String(b || '').trim();
+        if (!left || !right) return false;
+        if (left === right) return true;
+        let ida = null;
+        let idb = null;
+        try { ida = extractYouTubeId(left); } catch (_) { ida = null; }
+        try { idb = extractYouTubeId(right); } catch (_) { idb = null; }
+        return !!(ida && idb && ida === idb);
+    }
 
-        if (ytPlayer) {
-            ytPlayer.loadVideoById(videoId);
-        } else {
+    function playlistUrlsFrom(list) {
+        const out = [];
+        (list || []).forEach((item) => {
+            const url = String(
+                (item && (item.video_url || item.url)) || (typeof item === 'string' ? item : '')
+            ).trim();
+            if (!url || url === 'none') return;
+            if (!out.some((u) => sameVideoRef(u, url))) out.push(url);
+        });
+        return out;
+    }
+
+    function readVideoResume(user = currentUser) {
+        const key = user || 'default';
+        const mem = sanitizeVideoResume(videoResumeMemory[key]);
+        let disk = null;
+        try { disk = sanitizeVideoResume(readJsonStorage(getVideoResumeKey(key), null)); } catch (_) { disk = null; }
+        if (mem && disk) return (Number(mem.at) || 0) >= (Number(disk.at) || 0) ? mem : disk;
+        return mem || disk || null;
+    }
+
+    function writeVideoResume(bookmark, user = currentUser) {
+        const keyUser = user || 'default';
+        let clean = sanitizeVideoResume({ ...(bookmark || {}), v: 1, at: Date.now() });
+        if (!clean) return null;
+        const prev = readVideoResume(keyUser);
+        // Med nalaganjem predvajalnik na kratko javi 0 s — ne povozi pravkar shranjenega položaja.
+        if (
+            prev && !clean.ended && !prev.ended && sameVideoRef(prev.url, clean.url) &&
+            clean.seconds < 1 && prev.seconds >= 1
+        ) {
+            const age = Date.now() - (Number(prev.at) || 0);
+            if (age >= 0 && age < 3000) clean = { ...clean, seconds: prev.seconds };
+        }
+        videoResumeMemory[keyUser] = clean;
+        try { localStorage.setItem(getVideoResumeKey(keyUser), JSON.stringify(clean)); } catch (_) {}
+        return clean;
+    }
+
+    function migrateVideoResumeKey(oldName, newName) {
+        if (!oldName || !newName || oldName === newName) return;
+        const from = getVideoResumeKey(oldName);
+        const to = getVideoResumeKey(newName);
+        try {
+            const raw = localStorage.getItem(from);
+            if (raw && !localStorage.getItem(to)) localStorage.setItem(to, raw);
+            localStorage.removeItem(from);
+        } catch (_) {}
+        if (videoResumeMemory[oldName] && !videoResumeMemory[newName]) videoResumeMemory[newName] = videoResumeMemory[oldName];
+        delete videoResumeMemory[oldName];
+    }
+
+    /**
+     * Kaj predvajati ob zagonu vadbe.
+     * allowAdvance: končan video gre na naslednjo shranjeno progo (zadnja se zavije na prvo).
+     * Brez allowAdvance (ročni izbor) se nedokončan video nadaljuje, končan pa začne znova od 0.
+     */
+    function resolveWorkoutVideoStart(requestedUrl, bookmark, playlist, opts = {}) {
+        const requested = String(requestedUrl || '').trim();
+        const list = playlistUrlsFrom(playlist);
+        const mark = bookmark && typeof bookmark === 'object' ? bookmark : null;
+        const same = !!(requested && mark && sameVideoRef(mark.url, requested));
+        const ended = !!opts.ended || (!!opts.allowAdvance && same && !!mark.ended);
+
+        if (ended && requested) {
+            const idx = list.findIndex((u) => sameVideoRef(u, requested));
+            if (idx >= 0 && list.length > 1) {
+                return { url: list[(idx + 1) % list.length], startSeconds: 0, advanced: true };
+            }
+            return { url: requested, startSeconds: 0, advanced: false, replay: true };
+        }
+
+        if (same && !mark.ended && Number(mark.seconds) >= 1) {
+            return { url: requested, startSeconds: Number(mark.seconds), advanced: false };
+        }
+        return { url: requested, startSeconds: 0, advanced: false };
+    }
+
+    function getRouteVideoPlaylist() {
+        if (Array.isArray(cachedVideosList) && cachedVideosList.length) return cachedVideosList;
+        const sel = document.getElementById('wizVideoSelect');
+        if (sel && sel.options && sel.options.length > 1) {
+            const fromUi = [];
+            for (const opt of sel.options) {
+                const value = String(opt.value || '').trim();
+                if (value && value !== 'none') fromUi.push({ video_url: value });
+            }
+            if (fromUi.length) return fromUi;
+        }
+        try { return readJsonStorage('my_saved_yt_videos', []); } catch (_) { return []; }
+    }
+
+    function planRouteVideoPlayback(url, mode, startOverride) {
+        const requested = String(url || '').trim();
+        if (mode === 'playlist') {
+            return { url: requested, startSeconds: Math.max(0, Number(startOverride) || 0), advanced: false };
+        }
+        return resolveWorkoutVideoStart(requested, readVideoResume(), getRouteVideoPlaylist(), {
+            allowAdvance: mode === 'workout'
+        });
+    }
+
+    function playerLooksEnded(seconds, duration, state) {
+        if (state === 0) return true;
+        const t = Number(seconds);
+        const d = Number(duration);
+        return !!(Number.isFinite(d) && d > 1 && Number.isFinite(t) && t >= d - 0.45);
+    }
+
+    function captureVideoPlaybackPosition() {
+        const inputUrl = document.getElementById('youtubeUrlInput')?.value?.trim() || '';
+        if (isYouTubeActive && ytPlayer) {
+            try {
+                const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+                const rawSeconds = typeof ytPlayer.getCurrentTime === 'function' ? Number(ytPlayer.getCurrentTime()) : NaN;
+                const duration = typeof ytPlayer.getDuration === 'function' ? Number(ytPlayer.getDuration()) : 0;
+                const uncertain = !Number.isFinite(rawSeconds);
+                const seconds = uncertain ? 0 : rawSeconds;
+                const url = currentPlayingVideoUrl || inputUrl || (loadedRouteVideoId ? `https://www.youtube.com/watch?v=${loadedRouteVideoId}` : '');
+                if (!url) return null;
+                return { url, seconds, ended: playerLooksEnded(seconds, duration, state), uncertain };
+            } catch (_) {
+                const url = currentPlayingVideoUrl || inputUrl;
+                return url ? { url, seconds: 0, ended: false, uncertain: true } : null;
+            }
+        }
+        const video = document.getElementById('routeVideo');
+        if (!video || isYouTubeActive) return null;
+        const attrSrc = video.getAttribute ? (video.getAttribute('src') || '') : '';
+        if (!attrSrc && !(video.src && String(video.src).startsWith('blob:'))) return null;
+        const seconds = Number(video.currentTime) || 0;
+        const duration = Number(video.duration) || 0;
+        const url = currentPlayingVideoUrl || '';
+        if (!url) return null;
+        return {
+            url,
+            seconds,
+            ended: !!video.ended || playerLooksEnded(seconds, duration, video.ended ? 0 : -1),
+            uncertain: false
+        };
+    }
+
+    function rememberVideoPlaybackPosition(extra = {}) {
+        const cap = captureVideoPlaybackPosition();
+        const url = String((extra && extra.url) || (cap && cap.url) || '').trim();
+        if (!url) return null;
+        const ended = extra && extra.ended != null ? !!extra.ended : !!(cap && cap.ended);
+        let seconds = extra && extra.seconds != null ? Number(extra.seconds) : (cap ? Number(cap.seconds) : 0);
+        if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+        if (ended) seconds = 0;
+        if (!ended && seconds < 1 && !(extra && extra.seconds != null) && cap && cap.uncertain) {
+            const prev = readVideoResume();
+            if (prev && sameVideoRef(prev.url, url) && prev.seconds >= 1 && !prev.ended) return prev;
+        }
+        return writeVideoResume({ url, seconds, ended });
+    }
+
+    function rememberVideoPlaybackPositionThrottled() {
+        const now = Date.now();
+        if (now - lastVideoResumeSaveMs < 4000) return null;
+        const saved = rememberVideoPlaybackPosition();
+        if (saved) lastVideoResumeSaveMs = now;
+        return saved;
+    }
+
+    function bindVideoResumeFlush() {
+        if (videoResumeFlushBound || typeof document === 'undefined' || !document.addEventListener) return;
+        videoResumeFlushBound = true;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                try { rememberVideoPlaybackPosition(); } catch (_) {}
+            }
+        });
+        if (typeof window !== 'undefined' && window.addEventListener) {
+            window.addEventListener('pagehide', () => {
+                try { rememberVideoPlaybackPosition(); } catch (_) {}
+            });
+        }
+    }
+
+    function livePlayerSeconds(videoId) {
+        if (!ytPlayer || !videoId || loadedRouteVideoId !== videoId) return 0;
+        try {
+            const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+            if (state === 0) return 0;
+            const t = typeof ytPlayer.getCurrentTime === 'function' ? Number(ytPlayer.getCurrentTime()) : 0;
+            return Number.isFinite(t) ? t : 0;
+        } catch (_) {
+            return 0;
+        }
+    }
+
+    function adoptRouteVideoSelection(url) {
+        const input = document.getElementById('youtubeUrlInput');
+        if (input) input.value = url;
+        const sel = document.getElementById('wizVideoSelect');
+        if (sel && sel.options) {
+            let found = false;
+            for (const opt of sel.options) {
+                if (sameVideoRef(opt.value, url)) {
+                    sel.value = opt.value;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found && typeof document.createElement === 'function') {
+                const opt = document.createElement('option');
+                opt.value = url;
+                opt.textContent = url;
+                if (typeof sel.appendChild === 'function') sel.appendChild(opt);
+                sel.value = url;
+            }
+        }
+        try {
+            if (typeof runSettingsPending === 'object' && runSettingsPending) delete runSettingsPending.videoUrl;
+        } catch (_) {}
+        try {
+            if (typeof saveRunSettings === 'function') saveRunSettings();
+        } catch (_) {}
+    }
+
+    function onRouteYouTubeStateChange(evt) {
+        const state = evt && typeof evt.data === 'number' ? evt.data : -1;
+        if (state === 1) {
+            videoPlaylistAdvancing = false;
+            try { rememberVideoPlaybackPositionThrottled(); } catch (_) {}
+        } else if (state === 2) {
+            try { rememberVideoPlaybackPosition(); } catch (_) {}
+        } else if (state === 0) {
+            handleRouteVideoEnded();
+        }
+    }
+
+    function handleRouteVideoEnded() {
+        if (videoPlaylistAdvancing) return;
+        try {
+            if (ytPlayer && typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() !== 0) return;
+        } catch (_) {}
+        const inputUrl = document.getElementById('youtubeUrlInput')?.value?.trim() || '';
+        const url = currentPlayingVideoUrl || inputUrl || (readVideoResume() || {}).url || '';
+        const now = Date.now();
+        if (url && lastEndedVideoUrl && sameVideoRef(lastEndedVideoUrl, url) && now - lastVideoAdvanceMs < 700) return;
+        lastVideoAdvanceMs = now;
+        lastEndedVideoUrl = url;
+        if (url) writeVideoResume({ url, seconds: 0, ended: true });
+        if (!isWorkoutActive || isStoppingWorkout) {
+            isVideoPlaying = false;
+            try { updateMediaPlayButtonsState(); } catch (_) {}
+            return;
+        }
+        let spd = 0;
+        try { spd = getEffectiveSpeedKmh(); } catch (_) { spd = 0; }
+        if (spd <= 0.2) {
+            isVideoPlaying = false;
+            try { updateMediaPlayButtonsState(); } catch (_) {}
+            return;
+        }
+        const decision = resolveWorkoutVideoStart(url, { url, seconds: 0, ended: true }, getRouteVideoPlaylist(), {
+            allowAdvance: true,
+            ended: true
+        });
+        if (!decision.advanced || !decision.url || sameVideoRef(decision.url, url)) {
+            isVideoPlaying = false;
+            try { updateMediaPlayButtonsState(); } catch (_) {}
+            return;
+        }
+        videoPlaylistAdvancing = true;
+        try {
+            adoptRouteVideoSelection(decision.url);
+            loadYouTubeVideo({ mode: 'playlist', url: decision.url, startSeconds: 0 });
+        } catch (e) {
+            videoPlaylistAdvancing = false;
+            console.warn('Naslednji video v playlisti:', e);
+        }
+        setTimeout(() => { videoPlaylistAdvancing = false; }, 1500);
+    }
+
+    function playRouteYouTube(videoId, startSeconds) {
+        const start = Math.max(0, Number(startSeconds) || 0);
+        let state = -1;
+        try {
+            if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') state = ytPlayer.getPlayerState();
+        } catch (_) { state = -1; }
+        const same = !!(ytPlayer && loadedRouteVideoId === videoId);
+        if (same && state !== 0 && typeof ytPlayer.seekTo === 'function' && typeof ytPlayer.playVideo === 'function') {
+            try {
+                ytPlayer.seekTo(start, true);
+                ytPlayer.playVideo();
+            } catch (e) {
+                console.warn('YouTube seek/play:', e);
+            }
+            return 'seek';
+        }
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+            try {
+                ytPlayer.loadVideoById({ videoId: videoId, startSeconds: start });
+            } catch (_) {
+                try { ytPlayer.loadVideoById(videoId, start); } catch (e2) {
+                    console.warn('YouTube loadVideoById:', e2);
+                }
+            }
+            loadedRouteVideoId = videoId;
+            return 'load';
+        }
+        loadedRouteVideoId = videoId;
+        try {
             ytPlayer = new YT.Player('youtubePlayer', {
                 height: '100%',
                 width: '100%',
                 videoId: videoId,
-                playerVars: { 'autoplay': 1, 'controls': 1, 'mute': 1, 'rel': 0 },
+                playerVars: {
+                    autoplay: 1,
+                    controls: 1,
+                    mute: 1,
+                    rel: 0,
+                    start: Math.floor(start)
+                },
                 events: {
-                    'onReady': (evt) => evt.target.playVideo(),
-                    'onError': (evt) => {
+                    onReady: (evt) => {
+                        try {
+                            if (start >= 1 && typeof evt.target.seekTo === 'function') evt.target.seekTo(start, true);
+                            evt.target.playVideo();
+                        } catch (_) {}
+                    },
+                    onStateChange: (evt) => onRouteYouTubeStateChange(evt),
+                    onError: (evt) => {
                         console.warn("YouTube Player error:", evt.data);
                         if (evt.data === 101 || evt.data === 150 || evt.data === 2) {
                             alert("Avtor tega posameznega YouTube videa je onemogočil vgrajeno predvajanje na zunanjih spletnih straneh.\n\nProsimo izberite ali vnesite drug YouTube posnetek.");
@@ -15567,7 +15921,86 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                     }
                 }
             });
+        } catch (e) {
+            console.warn('YouTube Player:', e);
         }
+        return 'create';
+    }
+
+    function primeHtml5Resume(video, url) {
+        if (!video || !url) return;
+        const bookmark = readVideoResume();
+        if (!bookmark || bookmark.ended || bookmark.seconds < 1 || !sameVideoRef(bookmark.url, url)) return;
+        const apply = () => {
+            try {
+                const dur = Number(video.duration);
+                const t = Number.isFinite(dur) && dur > 1 ? Math.min(bookmark.seconds, Math.max(0, dur - 0.25)) : bookmark.seconds;
+                if (t >= 1) video.currentTime = t;
+            } catch (_) {}
+        };
+        if (video.readyState >= 1) apply();
+        else if (typeof video.addEventListener === 'function') video.addEventListener('loadedmetadata', apply, { once: true });
+    }
+
+    function resumePausedHtml5RouteVideo() {
+        if (isYouTubeActive) return false;
+        const video = document.getElementById('routeVideo');
+        if (!video) return false;
+        const attrSrc = video.getAttribute ? (video.getAttribute('src') || '') : '';
+        const prop = video.src ? String(video.src) : '';
+        if (!attrSrc && !prop.startsWith('blob:')) return false;
+        const bookmark = readVideoResume();
+        if (bookmark && bookmark.ended) return false;
+        if (bookmark && bookmark.seconds >= 1) {
+            try { video.currentTime = bookmark.seconds; } catch (_) {}
+        }
+        isVideoPlaying = true;
+        if (bookmark && bookmark.url) currentPlayingVideoUrl = bookmark.url;
+        try {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+        } catch (_) {}
+        try { updateMediaPlayButtonsState(); } catch (_) {}
+        return true;
+    }
+
+    function loadYouTubeVideo(opts) {
+        const options = (opts && typeof opts === 'object') ? opts : {};
+        const mode = options.mode || 'explicit';
+        let url = String(options.url || document.getElementById('youtubeUrlInput')?.value || '').trim();
+        if (!url) return alert("Vnesite veljaven YouTube URL.");
+
+        const plan = planRouteVideoPlayback(url, mode, options.startSeconds);
+        if (!plan.url) return alert("Vnesite veljaven YouTube URL.");
+        if (plan.advanced && !sameVideoRef(plan.url, url)) {
+            adoptRouteVideoSelection(plan.url);
+        }
+        url = plan.url;
+
+        const videoId = extractYouTubeId(url);
+        if (!videoId) return alert("Neveljavna YouTube povezava.");
+
+        if (!plan.advanced && !plan.replay && plan.startSeconds < 1) {
+            const live = livePlayerSeconds(videoId);
+            if (live >= 1) plan.startSeconds = live;
+        } else if (!plan.advanced && !plan.replay) {
+            const live = livePlayerSeconds(videoId);
+            if (live > plan.startSeconds + 0.5) plan.startSeconds = live;
+        }
+
+        const input = document.getElementById('youtubeUrlInput');
+        if (input && input.value !== url) input.value = url;
+        const routeVideo = document.getElementById('routeVideo');
+        if (routeVideo && routeVideo.style) routeVideo.style.display = 'none';
+        const ytBox = document.getElementById('youtubePlayerContainer');
+        if (ytBox && ytBox.style) ytBox.style.display = 'block';
+        isYouTubeActive = true;
+        isVideoPlaying = true;
+        currentPlayingVideoUrl = url;
+
+        try { bindVideoResumeFlush(); } catch (_) {}
+        playRouteYouTube(videoId, plan.startSeconds);
+        writeVideoResume({ url, seconds: plan.startSeconds, ended: false });
 
         updateMediaPlayButtonsState();
         loadSavedYouTubeVideos();
@@ -15588,9 +16021,11 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
                 const playerState = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
                 if (spd <= 0.2) {
                     if (playerState === 1) {
+                        try { rememberVideoPlaybackPosition(); } catch (_) {}
                         ytPlayer.pauseVideo();
                     }
                 } else {
+                    try { rememberVideoPlaybackPositionThrottled(); } catch (_) {}
                     if (playerState === 2 || playerState === 5) {
                         ytPlayer.playVideo();
                     }
@@ -15606,8 +16041,12 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
             try {
                 if (spd <= 0.2) {
-                    if (!video.paused) video.pause();
+                    if (!video.paused) {
+                        try { rememberVideoPlaybackPosition(); } catch (_) {}
+                        video.pause();
+                    }
                 } else {
+                    try { rememberVideoPlaybackPositionThrottled(); } catch (_) {}
                     if (video.paused && isVideoPlaying) {
                         const playPromise = video.play();
                         if (playPromise !== undefined) playPromise.catch(() => {});
@@ -15629,9 +16068,11 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         const video = document.getElementById('routeVideo');
         video.style.display = 'block';
         video.src = URL.createObjectURL(file);
-        video.play();
-        isVideoPlaying = true;
         currentPlayingVideoUrl = file.name;
+        primeHtml5Resume(video, file.name);
+        const filePlay = video.play();
+        if (filePlay && typeof filePlay.catch === 'function') filePlay.catch(() => {});
+        isVideoPlaying = true;
         updateMediaPlayButtonsState();
         loadSavedYouTubeVideos();
     }
