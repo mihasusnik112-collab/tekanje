@@ -29,8 +29,8 @@ test('auth: obstoječa shranjena prijava se poskusi obnoviti pred prikazom prija
     assert.match(html, /supabaseClient\.auth\.refreshSession\(\)/);
 });
 
-test('auth: verzija v83 usklajena med APP_BUILD, SW registracijo in SW cache', () => {
-    assert.match(html, /const APP_BUILD = 'v83';/);
-    assert.match(html, /sw\.js\?v=83/);
-    assert.match(sw, /treadmill-pro-v83/);
+test('auth: verzija v84 usklajena med APP_BUILD, SW registracijo in SW cache', () => {
+    assert.match(html, /const APP_BUILD = 'v84';/);
+    assert.match(html, /sw\.js\?v=84/);
+    assert.match(sw, /treadmill-pro-v84/);
 });
