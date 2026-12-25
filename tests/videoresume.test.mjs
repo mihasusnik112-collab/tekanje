@@ -187,7 +187,9 @@ function makeEnv() {
             createElement: () => ({ value: '', textContent: '' }),
             querySelector: () => ({ value: 'manual' })
         },
-        window: { addEventListener() {}, location: { href: 'http://localhost/' } }
+        window: { addEventListener() {}, location: { href: 'http://localhost/', origin: 'http://localhost' } },
+        hideYouTubeEmbedError() {},
+        switchSectionById() {}
     };
     vm.createContext(ctx);
     vm.runInContext(SIGS.map(fnSrc).join('\n'), ctx);

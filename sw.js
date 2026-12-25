@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treadmill-pro-v83';
+const CACHE_NAME = 'treadmill-pro-v84';
 const ASSETS_TO_CACHE = [
   './index.html',
   './treadmill.html',
@@ -32,9 +32,21 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  const url = new URL(req.url);
+  if (req.method !== 'GET') return;
 
-  if (req.method !== 'GET' || isApiRequest(url)) {
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
+
+  // Cross-origin zahteve (YouTube iframe API, embed, CDN) prepusti brskalniku.
+  // Service worker fetch lahko spremeni Referer, piškotke ali visitor kontekst,
+  // kar YouTube zavrne z napako 152/153 pri vgrajenem predvajalniku.
+  if (url.origin !== self.location.origin) return;
+
+  if (isApiRequest(url)) {
     event.respondWith(fetch(req));
     return;
   }
@@ -66,12 +78,12 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok && url.origin === self.location.origin) {
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(req))
   );
 });

@@ -15,6 +15,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="TekalnaSteza">
+    <!-- YouTube vgrajeni predvajalnik zahteva veljaven Referer; ta politika ga ohrani za HTTPS origin. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -576,6 +578,49 @@
             height: 100%;
             border: none;
             object-fit: cover;
+        }
+
+        #youtubePlayerContainer {
+            position: relative;
+        }
+
+        #youtubeEmbedError {
+            display: none;
+            position: absolute;
+            left: 0.7rem;
+            right: 0.7rem;
+            bottom: 0.7rem;
+            z-index: 6;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.55rem;
+            padding: 0.75rem 0.9rem;
+            text-align: left;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 0.75rem;
+            color: #f8fafc;
+        }
+
+        #youtubeEmbedError.is-visible {
+            display: flex;
+        }
+
+        #youtubeEmbedError p {
+            margin: 0;
+            max-width: 28rem;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        #youtubeAudioPlayerContainer {
+            position: fixed;
+            left: -10000px;
+            bottom: 0;
+            width: 256px;
+            height: 144px;
+            overflow: hidden;
+            pointer-events: none;
         }
 
         .video-hud-overlay {
@@ -3489,6 +3534,7 @@ textarea:focus {
                     <video id="routeVideo" loop muted playsinline style="display: block;"></video>
                     <div id="youtubePlayerContainer" style="display: none; width: 100%; height: 100%;">
                         <div id="youtubePlayer"></div>
+                        <div id="youtubeEmbedError" role="alert" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
@@ -3499,12 +3545,12 @@ textarea:focus {
             <input type="text" id="youtubeAudioUrlInput">
             <input type="text" id="youtubeAudioTitleInput">
             <input type="file" id="videoFileInput" accept="video/*" onchange="loadUserVideo(event)">
-            <div id="youtubeAudioPlayerContainer">
-                <div id="youtubeAudioPlayer"></div>
-            </div>
             <span id="playlistOwnerLabel"></span>
             <span id="audioPlayingBadge"></span>
             <button id="btnPlayAudioInput"></button>
+        </div>
+        <div id="youtubeAudioPlayerContainer" aria-hidden="true">
+            <div id="youtubeAudioPlayer"></div>
         </div>
     </div>
 
@@ -5580,10 +5626,19 @@ textarea:focus {
 </div>
 
 <script>
+    // YouTube IFrame API je defer, zato se callback nastavi pred njegovim zagonom.
+    window.__ytApiReady = false;
+    window.__ytApiReadyQueue = [];
+    window.onYouTubeIframeAPIReady = function () {
+        window.__ytApiReady = true;
+        const queue = window.__ytApiReadyQueue.splice(0, window.__ytApiReadyQueue.length);
+        queue.forEach((fn) => { try { fn(); } catch (e) { console.warn('YouTube API ready:', e); } });
+    };
+
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=83')
+            navigator.serviceWorker.register('./sw.js?v=84')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5640,7 +5695,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v83';
+    const APP_BUILD = 'v84';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -6411,6 +6466,7 @@ textarea:focus {
     let stepTimeRemaining = 0;
 
     let ytPlayer = null;
+    let ytPlayerCreating = false;
     let isYouTubeActive = false;
     let isVideoPlaying = false;
     let currentPlayingVideoUrl = '';
@@ -7772,20 +7828,37 @@ textarea:focus {
             document.getElementById('audioPlayingBadge').style.display = 'inline';
         }
 
-        if (ytAudioPlayer) {
+        if (ytAudioPlayer && typeof ytAudioPlayer.loadVideoById === 'function') {
             ytAudioPlayer.loadVideoById(videoId);
         } else {
-            ytAudioPlayer = new YT.Player('youtubeAudioPlayer', {
-                height: '1',
-                width: '1',
-                videoId: videoId,
-                playerVars: { 'autoplay': 1, 'controls': 0, 'mute': 0 },
-                events: {
-                    'onReady': (evt) => {
-                        evt.target.unMute();
-                        evt.target.playVideo();
-                    }
+            whenYouTubeIframeApiReady(() => {
+                if (ytAudioPlayer && typeof ytAudioPlayer.loadVideoById === 'function') {
+                    ytAudioPlayer.loadVideoById(videoId);
+                    return;
                 }
+                const mount = prepareYouTubeIframe(
+                    'youtubeAudioPlayer',
+                    'YouTube glasba',
+                    buildYouTubeEmbedSrc(videoId, 0, { autoplay: 1, controls: 0, mute: 0 })
+                );
+                ytAudioPlayer = new YT.Player(mount || 'youtubeAudioPlayer', {
+                    height: '144',
+                    width: '256',
+                    videoId: videoId,
+                    playerVars: youtubePlayerVars({ autoplay: 1, controls: 0, mute: 0 }),
+                    events: {
+                        onReady: (evt) => {
+                            try { evt.target.unMute(); } catch (_) {}
+                            try { evt.target.playVideo(); } catch (_) {}
+                        },
+                        onError: (evt) => {
+                            console.warn('YouTube audio error:', evt && evt.data);
+                            try {
+                                showAppToast('⚠️ ' + describeYouTubeError(evt && evt.data), 'warn', 4800);
+                            } catch (_) {}
+                        }
+                    }
+                });
             });
         }
 
@@ -8952,21 +9025,24 @@ textarea:focus {
         resetHrSeries();
         refreshHrZoneLabels();
 
-        // 1. Video: isti posnetek nadaljuj od pavze; če se je končal, naslednji v seznamu prog
+        // Najprej pokaži video pogled, šele nato ustvari predvajalnik.
+        // YouTube zavrne vgradnjo, če je iframe ob zagonu skrit ali manjši od 200×200.
         if (hasValidVideoUrl) {
             document.getElementById('youtubeUrlInput').value = videoUrl;
+        }
+        if (targetView === 'video') {
+            setWorkoutView('video');
+        } else {
+            setWorkoutView('hud');
+        }
+
+        // 1. Video: isti posnetek nadaljuj od pavze; če se je končal, naslednji v seznamu prog
+        if (hasValidVideoUrl) {
             try { loadYouTubeVideo({ mode: 'workout' }); } catch (_) {}
         } else if (useVideo) {
             try { resumePausedHtml5RouteVideo(); } catch (_) {}
         } else if (!preferVideo) {
             parkVideoContainer();
-        }
-
-        // 2. Takojšnja samodejna preusmeritev v izbrani način (Video z lahkim HUD ali polni celozaslonski 📊 HUD display)
-        if (targetView === 'video') {
-            setWorkoutView('video');
-        } else {
-            setWorkoutView('hud');
         }
 
         // 3. Avdio / Glasba
@@ -15809,10 +15885,118 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
         } catch (_) {}
     }
 
+    function youtubeEmbedOrigin() {
+        try {
+            const origin = String(window.location.origin || '');
+            if (/^https?:\/\//i.test(origin) && origin !== 'null') return origin;
+        } catch (_) {}
+        return '';
+    }
+
+    function youtubePlayerVars(extra) {
+        const origin = youtubeEmbedOrigin();
+        const vars = Object.assign({
+            autoplay: 1,
+            playsinline: 1,
+            rel: 0,
+            enablejsapi: 1
+        }, extra || {});
+        if (origin) {
+            vars.origin = origin;
+            vars.widget_referrer = origin;
+        }
+        return vars;
+    }
+
+    function whenYouTubeIframeApiReady(cb) {
+        if (typeof cb !== 'function') return;
+        if (window.YT && typeof window.YT.Player === 'function') {
+            cb();
+            return;
+        }
+        window.__ytApiReadyQueue = window.__ytApiReadyQueue || [];
+        window.__ytApiReadyQueue.push(cb);
+    }
+
+    function buildYouTubeEmbedSrc(videoId, startSeconds, extra) {
+        const vars = youtubePlayerVars(Object.assign({
+            autoplay: 1,
+            start: Math.max(0, Math.floor(Number(startSeconds) || 0))
+        }, extra || {}));
+        const params = new URLSearchParams();
+        Object.keys(vars).forEach((key) => {
+            if (vars[key] !== undefined && vars[key] !== null && vars[key] !== '') {
+                params.set(key, String(vars[key]));
+            }
+        });
+        return 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?' + params.toString();
+    }
+
+    function prepareYouTubeIframe(mountId, title, src) {
+        const node = document.getElementById(mountId);
+        if (!node) return null;
+        let iframe = node;
+        if (String(node.tagName || '').toUpperCase() !== 'IFRAME') {
+            iframe = document.createElement('iframe');
+            iframe.id = mountId;
+            node.replaceWith(iframe);
+        }
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.setAttribute('playsinline', '1');
+        iframe.setAttribute('title', title || 'YouTube predvajalnik');
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.border = '0';
+        if (src) iframe.src = src;
+        return iframe;
+    }
+
+    function describeYouTubeError(code) {
+        const n = Number(code);
+        if (n === 2) return 'Neveljavna YouTube povezava.';
+        if (n === 5) return 'Predvajalnik HTML5 ni mogel predvajati tega posnetka.';
+        if (n === 100) return 'YouTube posnetek ni bil najden ali je zaseben.';
+        if (n === 101 || n === 150) return 'Tega posnetka ni mogoče predvajati v aplikaciji. Odpri ga na YouTube ali izberi drug video.';
+        if (n === 152 || n === 153) return 'YouTube je zavrnil vgrajeno predvajanje (koda ' + n + '). Osveži aplikacijo ali odpri posnetek na YouTube.';
+        return 'YouTube predvajanje ni uspelo' + (Number.isFinite(n) ? ' (koda ' + n + ')' : '') + '.';
+    }
+
+    function hideYouTubeEmbedError() {
+        const box = document.getElementById('youtubeEmbedError');
+        if (!box) return;
+        box.classList.remove('is-visible');
+        box.innerHTML = '';
+    }
+
+    function showYouTubeEmbedError(message, videoId) {
+        const box = document.getElementById('youtubeEmbedError');
+        if (!box) return;
+        const safeMsg = (typeof escapeHtmlLite === 'function') ? escapeHtmlLite(message) : String(message || '');
+        const watch = videoId
+            ? ('https://www.youtube.com/watch?v=' + encodeURIComponent(videoId))
+            : 'https://www.youtube.com';
+        box.innerHTML = '<p>' + safeMsg + '</p>'
+            + '<a class="btn btn-red" href="' + watch + '" target="_blank" rel="noopener noreferrer">Odpri na YouTube</a>';
+        box.classList.add('is-visible');
+    }
+
+    function handleRouteYouTubeError(evt) {
+        const code = evt && evt.data;
+        console.warn('YouTube Player error:', code);
+        const msg = describeYouTubeError(code);
+        try { showAppToast('⚠️ ' + msg, 'warn', 5200); } catch (_) {}
+        showYouTubeEmbedError(msg, loadedRouteVideoId);
+        isVideoPlaying = false;
+        try { updateMediaPlayButtonsState(); } catch (_) {}
+    }
+
     function onRouteYouTubeStateChange(evt) {
         const state = evt && typeof evt.data === 'number' ? evt.data : -1;
         if (state === 1) {
             videoPlaylistAdvancing = false;
+            try { hideYouTubeEmbedError(); } catch (_) {}
             try { rememberVideoPlaybackPositionThrottled(); } catch (_) {}
         } else if (state === 2) {
             try { rememberVideoPlaybackPosition(); } catch (_) {}
@@ -15893,36 +16077,61 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
             return 'load';
         }
         loadedRouteVideoId = videoId;
-        try {
-            ytPlayer = new YT.Player('youtubePlayer', {
-                height: '100%',
-                width: '100%',
-                videoId: videoId,
-                playerVars: {
-                    autoplay: 1,
-                    controls: 1,
-                    mute: 1,
-                    rel: 0,
-                    start: Math.floor(start)
-                },
-                events: {
-                    onReady: (evt) => {
-                        try {
-                            if (start >= 1 && typeof evt.target.seekTo === 'function') evt.target.seekTo(start, true);
-                            evt.target.playVideo();
-                        } catch (_) {}
-                    },
-                    onStateChange: (evt) => onRouteYouTubeStateChange(evt),
-                    onError: (evt) => {
-                        console.warn("YouTube Player error:", evt.data);
-                        if (evt.data === 101 || evt.data === 150 || evt.data === 2) {
-                            alert("Avtor tega posameznega YouTube videa je onemogočil vgrajeno predvajanje na zunanjih spletnih straneh.\n\nProsimo izberite ali vnesite drug YouTube posnetek.");
-                        }
+        if (ytPlayerCreating) return 'create';
+        const createPlayer = () => {
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                try { ytPlayer.loadVideoById({ videoId: videoId, startSeconds: start }); } catch (_) {
+                    try { ytPlayer.loadVideoById(videoId, start); } catch (e2) {
+                        console.warn('YouTube loadVideoById:', e2);
                     }
                 }
+                ytPlayerCreating = false;
+                return;
+            }
+            try {
+                const mount = prepareYouTubeIframe(
+                    'youtubePlayer',
+                    'YouTube video proga',
+                    buildYouTubeEmbedSrc(videoId, start, { autoplay: 1, controls: 1, mute: 1, rel: 0 })
+                );
+                ytPlayer = new YT.Player(mount || 'youtubePlayer', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: youtubePlayerVars({
+                        autoplay: 1,
+                        controls: 1,
+                        mute: 1,
+                        rel: 0,
+                        start: Math.floor(start)
+                    }),
+                    events: {
+                        onReady: (evt) => {
+                            ytPlayerCreating = false;
+                            try { hideYouTubeEmbedError(); } catch (_) {}
+                            try {
+                                if (start >= 1 && typeof evt.target.seekTo === 'function') evt.target.seekTo(start, true);
+                                evt.target.playVideo();
+                            } catch (_) {}
+                        },
+                        onStateChange: (evt) => onRouteYouTubeStateChange(evt),
+                        onError: (evt) => handleRouteYouTubeError(evt)
+                    }
+                });
+            } catch (e) {
+                ytPlayerCreating = false;
+                console.warn('YouTube Player:', e);
+                handleRouteYouTubeError({ data: 5 });
+            }
+        };
+        if (window.YT && typeof window.YT.Player === 'function') {
+            createPlayer();
+        } else {
+            ytPlayerCreating = true;
+            whenYouTubeIframeApiReady(() => {
+                if (loadedRouteVideoId === videoId) createPlayer();
+                else ytPlayerCreating = false;
             });
-        } catch (e) {
-            console.warn('YouTube Player:', e);
         }
         return 'create';
     }
@@ -15990,10 +16199,17 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
         const input = document.getElementById('youtubeUrlInput');
         if (input && input.value !== url) input.value = url;
+        try {
+            if ((isWorkoutActive || isProgramActive) && workoutDisplayMode && workoutDisplayMode.view === 'video'
+                && typeof switchSectionById === 'function') {
+                switchSectionById('secMedia');
+            }
+        } catch (_) {}
         const routeVideo = document.getElementById('routeVideo');
         if (routeVideo && routeVideo.style) routeVideo.style.display = 'none';
         const ytBox = document.getElementById('youtubePlayerContainer');
         if (ytBox && ytBox.style) ytBox.style.display = 'block';
+        try { hideYouTubeEmbedError(); } catch (_) {}
         isYouTubeActive = true;
         isVideoPlaying = true;
         currentPlayingVideoUrl = url;
@@ -16007,9 +16223,12 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
     }
 
     function extractYouTubeId(url) {
-        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-        const match = url.match(regExp);
-        return (match && match[2].length === 11) ? match[2] : null;
+        const raw = String(url || '').trim();
+        if (!raw) return null;
+        if (/^[\w-]{11}$/.test(raw)) return raw;
+        const regExp = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|[?&]v=)([\w-]{11})/i;
+        const match = raw.match(regExp);
+        return (match && match[1] && match[1].length === 11) ? match[1] : null;
     }
 
     function syncVideoSpeed() {
@@ -16065,6 +16284,7 @@ Odgovori celovito na vprašanje (fitnes, šport, zdravje, prehrana, regeneracija
 
         isYouTubeActive = false;
         document.getElementById('youtubePlayerContainer').style.display = 'none';
+        try { hideYouTubeEmbedError(); } catch (_) {}
         const video = document.getElementById('routeVideo');
         video.style.display = 'block';
         video.src = URL.createObjectURL(file);
