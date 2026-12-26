@@ -46,7 +46,7 @@ test('stran pošlje YouTube priporočen Referrer-Policy', () => {
 
 test('service worker ne prestreza cross-origin zahtev za YouTube', () => {
     assert.match(sw, /url\.origin !== self\.location\.origin/);
-    assert.match(sw, /treadmill-pro-v84/);
+    assert.match(sw, /treadmill-pro-v85/);
     const fetchHandler = sw.slice(sw.indexOf("self.addEventListener('fetch'"));
     assert.match(fetchHandler, /if \(url\.origin !== self\.location\.origin\) return;/);
 });

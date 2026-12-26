@@ -1,4 +1,4 @@
-const CACHE_NAME = 'treadmill-pro-v84';
+const CACHE_NAME = 'treadmill-pro-v85';
 const ASSETS_TO_CACHE = [
   './index.html',
   './treadmill.html',
