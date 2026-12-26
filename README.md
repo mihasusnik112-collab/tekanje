@@ -28,4 +28,4 @@ Gemini ključa v kodi ni. Po prijavi ga vnesi v zavihku Profili. Pred pošiljanj
 npm test
 ```
 
-`tests/app.test.mjs` preverja kalorije, GPX in intervale. `tests/ble.test.mjs` preverja FTMS, FitShow in RSC na lažni Bluetooth napravi.
+`tests/app.test.mjs` preverja kalorije, GPX in intervale. `tests/ble.test.mjs` preverja FTMS, FitShow in RSC na lažni Bluetooth napravi. `tests/statsyear.test.mjs` preverja letni filter skupne statistike.

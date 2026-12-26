@@ -1270,6 +1270,55 @@
             color: #fff;
             box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
         }
+        .stats-year-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin: 0 0 0.65rem;
+        }
+        .stats-year-btn {
+            min-height: 40px;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .stats-year-btn:hover {
+            color: var(--text-main);
+            border-color: rgba(6, 182, 212, 0.4);
+            background: rgba(6, 182, 212, 0.12);
+        }
+        .stats-year-btn.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+            color: var(--accent-cyan);
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+        .stats-year-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0 0 1rem;
+            line-height: 1.4;
+        }
+        body.female-theme .stats-year-btn {
+            background: rgba(255, 255, 255, 0.88);
+            color: #57534e;
+            border-color: rgba(120, 113, 108, 0.22);
+        }
+        body.female-theme .stats-year-btn:hover {
+            background: rgba(253, 242, 248, 0.95);
+            color: #1c1917;
+            border-color: rgba(2, 132, 199, 0.35);
+        }
+        body.female-theme .stats-year-btn.active {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.14), rgba(2, 132, 199, 0.14));
+            color: var(--accent-cyan);
+            border-color: rgba(2, 132, 199, 0.4);
+        }
         .hol-panel { display: none; flex-direction: column; gap: 1rem; }
         .hol-panel.active { display: flex; }
         .hol-metric-grid {
@@ -5395,6 +5444,8 @@ textarea:focus {
             <div class="card-header">
                 <div class="card-title">📊 Skupna Statistika Treningov</div>
             </div>
+            <div class="stats-year-bar" id="statsYearBar" role="tablist" aria-label="Obdobje statistike"></div>
+            <p class="stats-year-hint" id="statsYearHint">Statistika za tekoče leto.</p>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
                 <div style="background: rgba(11, 15, 25, 0.6); padding: 1rem; border-radius: 1rem; text-align: center;">
                     <div style="font-size: 0.8rem; color: var(--text-muted);">SKUPNA RAZDALJA</div>
@@ -5638,7 +5689,7 @@ textarea:focus {
     // PWA REGISTRACIJA SERVICE WORKER-JA IN NAMESTITVENI DOGODEK
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=84')
+            navigator.serviceWorker.register('./sw.js?v=85')
                 .then(reg => {
                     console.log('PWA Service Worker uspešno registriran!', reg.scope);
                     // Vsak zagon preveri novo verzijo SW
@@ -5695,7 +5746,7 @@ textarea:focus {
     // INICIACIJA SUPABASE ODJEMALCA & AUTH
     const SUPABASE_URL = 'https://sufmuxdqdnrqbdwppkxc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ERA66F3AgzIh5fNW5Fbujg_fpHAhrNX';
-    const APP_BUILD = 'v84';
+    const APP_BUILD = 'v85';
     let supabaseClient = null;
     let currentAuthUser = null;
     let appBootstrapped = false;
@@ -6490,6 +6541,8 @@ textarea:focus {
     let hrLiveChart = null;
     let gpxProfileChart = null;
     let statsProgressChart = null;
+    let statsHistoryCache = [];
+    let statsYearFilter = null;
     let lastExportWorkoutLog = [];
     let hrSeriesLabels = [];
     let hrSeriesValues = [];
@@ -18619,6 +18672,138 @@ Uporabi null, če vrednosti ni.`;
         });
     }
 
+    function parseWorkoutHistoryDate(item) {
+        if (item?.created_at) {
+            const created = new Date(item.created_at);
+            if (!isNaN(created.getTime())) return created;
+        }
+        if (item?.date) {
+            const raw = String(item.date);
+            const parsed = new Date(raw);
+            if (!isNaN(parsed.getTime())) return parsed;
+            const sl = raw.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+            if (sl) {
+                const local = new Date(Number(sl[3]), Number(sl[2]) - 1, Number(sl[1]));
+                if (!isNaN(local.getTime())) return local;
+            }
+        }
+        return null;
+    }
+
+    function workoutHistoryYear(item) {
+        const dt = parseWorkoutHistoryDate(item);
+        return dt ? dt.getFullYear() : null;
+    }
+
+    function listStatsYearOptions(history, now = new Date()) {
+        const currentYear = now.getFullYear();
+        const years = new Set([currentYear]);
+        for (const item of history || []) {
+            const year = workoutHistoryYear(item);
+            if (year) years.add(year);
+        }
+        return [...years].sort((a, b) => b - a);
+    }
+
+    function normalizeStatsYearFilter(filter, years, now = new Date()) {
+        if (filter === 'all') return 'all';
+        const year = Number(filter);
+        if (Number.isFinite(year) && Array.isArray(years) && years.includes(year)) return year;
+        return now.getFullYear();
+    }
+
+    function filterHistoryByStatsYear(history, yearFilter) {
+        const items = Array.isArray(history) ? history : [];
+        if (yearFilter === 'all' || yearFilter == null || yearFilter === '') return items.slice();
+        const year = Number(yearFilter);
+        if (!Number.isFinite(year)) return items.slice();
+        return items.filter((item) => workoutHistoryYear(item) === year);
+    }
+
+    function computeWorkoutStatsSummary(history) {
+        const items = Array.isArray(history) ? history : [];
+        const totalDist = items.reduce((acc, i) => acc + (Number(i.distance_km || i.distanceKm) || 0), 0);
+        const totalSec = items.reduce((acc, i) => acc + (Number(i.duration_sec || i.durationSec) || 0), 0);
+        const totalCals = items.reduce((acc, i) => acc + (Number(i.calories) || 0), 0);
+
+        const incs = items.map((i) => {
+            const meta = parseWorkoutMeta(i.gpx_name);
+            const val = i.avg_incline !== undefined && i.avg_incline !== null ? Number(i.avg_incline) : (meta.avgIncline || 0);
+            return isNaN(val) ? 0 : val;
+        });
+        const maxIncs = items.map((i) => {
+            const meta = parseWorkoutMeta(i.gpx_name);
+            const val = i.max_incline !== undefined && i.max_incline !== null ? Number(i.max_incline) : (meta.maxIncline || 0);
+            return isNaN(val) ? 0 : val;
+        });
+        const avgIncline = incs.length > 0 ? (incs.reduce((a, b) => a + b, 0) / incs.length) : 0;
+        const maxIncline = maxIncs.length > 0 ? Math.max(...maxIncs) : 0;
+
+        return {
+            totalDist: Number.isFinite(totalDist) ? totalDist : 0,
+            totalMin: Math.round((Number.isFinite(totalSec) ? totalSec : 0) / 60),
+            totalCals: Number.isFinite(totalCals) ? totalCals : 0,
+            avgIncline: Number.isFinite(avgIncline) ? avgIncline : 0,
+            maxIncline: Number.isFinite(maxIncline) ? maxIncline : 0,
+            count: items.length
+        };
+    }
+
+    function statsYearHintText(filter, filteredCount, currentYear) {
+        if (filter === 'all') return 'Skupna statistika za vsa leta.';
+        if (!filteredCount) {
+            if (Number(filter) === Number(currentYear)) {
+                return `V letu ${filter} še ni zabeleženih vadb. Statistika se začne znova.`;
+            }
+            return `V letu ${filter} ni zabeleženih vadb.`;
+        }
+        return `Statistika za leto ${filter}.`;
+    }
+
+    function renderStatsYearSelector(years, selected) {
+        const bar = document.getElementById('statsYearBar');
+        if (!bar) return;
+        const yearButtons = (years || []).map((year) => {
+            const active = selected === year ? ' active' : '';
+            const pressed = selected === year ? 'true' : 'false';
+            return `<button type="button" class="stats-year-btn${active}" data-year="${year}" role="tab" aria-selected="${pressed}" onclick="setStatsYearFilter(${year})">${year}</button>`;
+        });
+        const allActive = selected === 'all' ? ' active' : '';
+        const allPressed = selected === 'all' ? 'true' : 'false';
+        yearButtons.push(`<button type="button" class="stats-year-btn${allActive}" data-year="all" role="tab" aria-selected="${allPressed}" onclick="setStatsYearFilter('all')">Vsa leta</button>`);
+        bar.innerHTML = yearButtons.join('');
+    }
+
+    function setStatsYearFilter(filter) {
+        statsYearFilter = filter === 'all' ? 'all' : Number(filter);
+        renderStatsForSelectedYear();
+    }
+
+    function renderStatsForSelectedYear(now = new Date()) {
+        const years = listStatsYearOptions(statsHistoryCache, now);
+        statsYearFilter = normalizeStatsYearFilter(statsYearFilter, years, now);
+        renderStatsYearSelector(years, statsYearFilter);
+
+        const filtered = filterHistoryByStatsYear(statsHistoryCache, statsYearFilter);
+        const summary = computeWorkoutStatsSummary(filtered);
+
+        const distEl = document.getElementById('statTotalDist');
+        if (distEl) distEl.textContent = summary.totalDist.toFixed(1);
+        const timeEl = document.getElementById('statTotalTime');
+        if (timeEl) timeEl.textContent = summary.totalMin;
+        const calsEl = document.getElementById('statTotalCals');
+        if (calsEl) calsEl.textContent = summary.totalCals;
+        const avgIncEl = document.getElementById('statAvgIncline');
+        if (avgIncEl) avgIncEl.textContent = summary.avgIncline.toFixed(1);
+        const maxIncEl = document.getElementById('statMaxIncline');
+        if (maxIncEl) maxIncEl.textContent = summary.maxIncline.toFixed(1);
+
+        const hintEl = document.getElementById('statsYearHint');
+        if (hintEl) hintEl.textContent = statsYearHintText(statsYearFilter, summary.count, now.getFullYear());
+
+        renderStatsProgressChart(filtered);
+    }
+
     async function loadStats() {
         let userHistory = [];
         if (supabaseClient) {
@@ -18632,35 +18817,8 @@ Uporabi null, če vrednosti ni.`;
             userHistory = allHistory.filter(i => (i.user || i.user_name) === currentUser);
         }
 
-        const totalDist = userHistory.reduce((acc, i) => acc + (Number(i.distance_km || i.distanceKm) || 0), 0);
-        const totalSec = userHistory.reduce((acc, i) => acc + (Number(i.duration_sec || i.durationSec) || 0), 0);
-        const totalCals = userHistory.reduce((acc, i) => acc + (Number(i.calories) || 0), 0);
-
-        const incs = userHistory.map(i => {
-            const meta = parseWorkoutMeta(i.gpx_name);
-            const val = i.avg_incline !== undefined && i.avg_incline !== null ? Number(i.avg_incline) : (meta.avgIncline || 0);
-            return isNaN(val) ? 0 : val;
-        });
-        const maxIncs = userHistory.map(i => {
-            const meta = parseWorkoutMeta(i.gpx_name);
-            const val = i.max_incline !== undefined && i.max_incline !== null ? Number(i.max_incline) : (meta.maxIncline || 0);
-            return isNaN(val) ? 0 : val;
-        });
-        const avgInclineAll = incs.length > 0 ? (incs.reduce((a, b) => a + b, 0) / incs.length).toFixed(1) : '0.0';
-        const maxInclineAll = maxIncs.length > 0 ? Math.max(...maxIncs).toFixed(1) : '0.0';
-
-        const distEl = document.getElementById('statTotalDist');
-        if (distEl) distEl.textContent = totalDist.toFixed(1);
-        const timeEl = document.getElementById('statTotalTime');
-        if (timeEl) timeEl.textContent = Math.round(totalSec / 60);
-        const calsEl = document.getElementById('statTotalCals');
-        if (calsEl) calsEl.textContent = totalCals;
-        const avgIncEl = document.getElementById('statAvgIncline');
-        if (avgIncEl) avgIncEl.textContent = avgInclineAll;
-        const maxIncEl = document.getElementById('statMaxIncline');
-        if (maxIncEl) maxIncEl.textContent = maxInclineAll;
-
-        renderStatsProgressChart(userHistory);
+        statsHistoryCache = userHistory;
+        renderStatsForSelectedYear();
     }
 </script>
 </body>
